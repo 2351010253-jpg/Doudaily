@@ -50,6 +50,23 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes flameFlicker {
+      0%, 100% { transform: scale(1) rotate(-1deg); }
+      50% { transform: scale(1.09, 1.13) rotate(1.5deg); }
+    }
+    .flame-anim {
+      animation: flameFlicker 1.4s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    @keyframes hueGlow {
+      0% { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.7)) hue-rotate(0deg); }
+      50% { filter: drop-shadow(0 0 10px rgba(236, 72, 153, 0.85)) hue-rotate(45deg); }
+      100% { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.7)) hue-rotate(0deg); }
+    }
+    .flame-rainbow {
+      animation: flameFlicker 1.2s ease-in-out infinite, hueGlow 3s linear infinite;
+      transform-origin: center bottom;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-rose-200 selection:text-rose-900">
@@ -362,7 +379,80 @@
     // =========================================================================
     // 2. STATE MANAGEMENT & PERSISTENCE (LOCAL + OPTIONAL FIREBASE REST SYNC)
     // =========================================================================
-    const STORAGE_KEY = 'duodaily_couple_app_v2';
+    const STORAGE_KEY = 'duodaily_couple_app_v4';
+    const DEFAULT_FIREBASE_CANDIDATES = [
+      'https://hoc-tieng-anh-5f7fa-default-rtdb.asia-southeast1.firebasedatabase.app',
+      'https://hoc-tieng-anh-5f7fa-default-rtdb.firebaseio.com',
+      'https://hoc-tieng-anh-5f7fa-default-rtdb.europe-west1.firebasedatabase.app'
+    ];
+
+    function getLocalDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getYesterdayDateKey() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return getLocalDateKey(d);
+    }
+
+    const STREAK_TIERS = [
+      { min: 200, label: 'Lửa Huyền Thoại', badgeBg: 'bg-gradient-to-r from-amber-100 via-pink-100 to-indigo-100 border-pink-300', textCls: 'text-fuchsia-700', c1: '#f59e0b', c2: '#ec4899', c3: '#6366f1', glow: 'rgba(236,72,153,0.65)', rainbow: true },
+      { min: 100, label: 'Lửa Xanh Dương', badgeBg: 'bg-sky-50 border-sky-300', textCls: 'text-sky-700', c1: '#0284c7', c2: '#38bdf8', c3: '#bae6fd', glow: 'rgba(14,165,233,0.6)', rainbow: false },
+      { min: 30,  label: 'Lửa Tím',        badgeBg: 'bg-purple-50 border-purple-300', textCls: 'text-purple-700', c1: '#7e22ce', c2: '#c084fc', c3: '#f5d0fe', glow: 'rgba(168,85,247,0.6)', rainbow: false },
+      { min: 10,  label: 'Lửa Hồng Đỏ',    badgeBg: 'bg-rose-50 border-rose-300', textCls: 'text-rose-600', c1: '#e11d48', c2: '#fb7185', c3: '#ffe4e6', glow: 'rgba(244,63,94,0.6)', rainbow: false },
+      { min: 3,   label: 'Lửa Cam',        badgeBg: 'bg-orange-50 border-orange-300', textCls: 'text-orange-600', c1: '#ea580c', c2: '#fb923c', c3: '#fef08a', glow: 'rgba(249,115,22,0.55)', rainbow: false },
+      { min: 1,   label: 'Đốm Lửa Mới',    badgeBg: 'bg-amber-50 border-amber-200', textCls: 'text-amber-600', c1: '#f59e0b', c2: '#fbbf24', c3: '#fef9c3', glow: 'rgba(245,158,11,0.4)', rainbow: false },
+      { min: 0,   label: 'Chưa thắp lửa',  badgeBg: 'bg-slate-100 border-slate-200', textCls: 'text-slate-500', c1: '#94a3b8', c2: '#cbd5e1', c3: '#f1f5f9', glow: 'rgba(148,163,184,0.2)', rainbow: false }
+    ];
+
+    const STREAK_MILESTONES = [3, 10, 30, 100, 200];
+
+    function getStreakTier(count) {
+      return STREAK_TIERS.find(t => count >= t.min) || STREAK_TIERS[STREAK_TIERS.length - 1];
+    }
+
+    function getNextMilestone(count) {
+      return STREAK_MILESTONES.find(m => m > count) || null;
+    }
+
+    function renderFlameSVG(count, size = 20, lit = true, idSuffix = 'hdr') {
+      const tier = lit ? getStreakTier(count) : STREAK_TIERS[STREAK_TIERS.length - 1];
+      const gradId = `fg_${idSuffix}_${tier.min}_${lit ? 1 : 0}`;
+      const animCls = !lit || count === 0 ? '' : (tier.rainbow ? 'flame-rainbow' : 'flame-anim');
+      const styleStr = (!lit || count === 0) ? '' : `filter: drop-shadow(0 0 5px ${tier.glow});`;
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" class="${animCls} inline-block shrink-0" style="${styleStr}">
+          <defs>
+            <linearGradient id="${gradId}" x1="12" y1="22" x2="12" y2="2" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="${tier.c1}" />
+              <stop offset="60%" stop-color="${tier.c2}" />
+              <stop offset="100%" stop-color="${tier.c3}" />
+            </linearGradient>
+          </defs>
+          <path d="M12.5 2C12.5 2 17.5 6.2 17.5 11.4C17.5 13.1 16.9 14.6 15.9 15.8C16.2 14.5 15.8 13.1 14.8 12.2C14.8 12.2 15.1 14.6 13.4 16.2C12.6 17 11.4 17 10.6 16.2C9.5 15.1 9.5 13.3 10.3 11.9C8.2 13.1 6.5 15.1 6.5 17.3C6.5 20.1 8.9 22 12 22C16.1 22 19.5 18.8 19.5 14.2C19.5 8.5 15.2 4 12.5 2Z" fill="url(#${gradId})" />
+          <path d="M12 22C9.8 22 8.2 20.4 8.2 18.4C8.2 16.7 9.6 15.3 11.4 14.4C10.9 15.7 11.2 16.8 12 17.5C12.8 18.2 13.7 17.8 14.2 17C14.8 17.9 15 18.9 14.7 19.9C14.2 21.2 13.2 22 12 22Z" fill="${tier.c3}" fill-opacity="0.85" />
+        </svg>
+      `;
+    }
+
+    function getDailyTopicIndex(d = new Date()) {
+      const utcDays = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+      return ((utcDays % TOPICS.length) + TOPICS.length) % TOPICS.length;
+    }
+
+    function getCountdownToMidnight() {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+      const diffSec = Math.max(0, Math.floor((nextMidnight - now) / 1000));
+      const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+      const s = String(diffSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
 
     function loadSaved() {
       try {
@@ -379,9 +469,10 @@
           pin: state.pin,
           me: state.me,
           authenticated: state.authenticated,
-          topicId: state.topicId,
+          dayKey: state.dayKey,
           learned: state.learned,
           streak: state.streak,
+          lastCompletedDay: state.lastCompletedDay,
           completedToday: state.completedToday,
           firebaseUrl: state.firebaseUrl,
           syncMode: state.syncMode
@@ -399,30 +490,38 @@
       },
       pin: saved?.pin || '3010',
       presence: { A: 0, B: 0 },
-      localPartnerOnline: false,
-      me: saved?.me || 'A', // 'A' or 'B'
+      me: saved?.me || 'A',
       authenticated: saved?.authenticated || false,
       pinInput: '',
       pinError: '',
       selectedRoleOnLogin: saved?.me || 'A',
 
-      // Sync settings
-      syncMode: saved?.syncMode || 'firebase',
-firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asia-southeast1.firebasedatabase.app/', // 'local' | 'firebase'
-      firebaseUrl: saved?.firebaseUrl || '',
+      // Sync settings (Pre-integrated Firebase Realtime Database: hoc-tieng-anh-5f7fa)
+      syncMode: 'firebase',
+      firebaseUrl: saved?.firebaseUrl || DEFAULT_FIREBASE_CANDIDATES[0],
+      firebaseResolved: !!saved?.firebaseUrl,
       syncStatus: 'idle', // 'idle' | 'ok' | 'error'
+      syncErrorMsg: '',
       showSettingsModal: false,
+      showStreakModal: false,
 
-      // Main navigation
-      tab: 'study', // 'study' | 'challenge'
-      topicId: saved?.topicId || 'kitchen',
-      studyMode: 'flashcard', // 'flashcard' | 'list'
+      // Daily topic locked to today's date (resets at 00:00)
+      dayKey: getLocalDateKey(),
+      tab: 'study',
+      studyMode: 'flashcard',
       cardIndex: 0,
       cardFlipped: false,
       speechRate: 1.0,
-      learned: saved?.learned || { A: {}, B: {} },
-      streak: saved?.streak ?? 3,
-      completedToday: saved?.completedToday || false,
+      learned: saved?.dayKey === getLocalDateKey() ? (saved?.learned || { A: {}, B: {} }) : { A: {}, B: {} },
+      lastCompletedDay: saved?.lastCompletedDay || '',
+      streak: (() => {
+        const last = saved?.lastCompletedDay || '';
+        const today = getLocalDateKey();
+        const yest = getYesterdayDateKey();
+        if (last === today || last === yest) return saved?.streak || 0;
+        return 0;
+      })(),
+      completedToday: saved?.lastCompletedDay === getLocalDateKey(),
 
       // Challenge state (shared between A & B)
       challenge: {
@@ -472,17 +571,20 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
     // 3. HELPERS: AUDIO, TOAST, REACTIONS, SHUFFLE
     // =========================================================================
     function getTopic() {
-      return TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+      return TOPICS[getDailyTopicIndex()] || TOPICS[0];
     }
 
     function isPlayerOnline(playerKey) {
       if (!state.authenticated) return false;
       if (playerKey === state.me) return true;
-      if (state.syncMode === 'firebase') {
-        const lastSeen = state.presence?.[playerKey] || 0;
-        return Date.now() - lastSeen < 12000;
+      if (state.syncMode === 'firebase' && getFirebaseBaseUrl()) {
+        const partnerTs = Number(state.presence?.[playerKey] || 0);
+        if (!partnerTs) return false;
+        // Compare against Firebase server clock (my own server-stamped heartbeat) to avoid phone clock skew!
+        const refNow = Number(state.presence?.[state.me] || Date.now());
+        return Math.abs(refNow - partnerTs) < 20000;
       }
-      return !!state.localPartnerOnline;
+      return false;
     }
 
     function areBothOnline() {
@@ -565,25 +667,116 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
     }
 
     // =========================================================================
-    // 4. OPTIONAL FIREBASE REALTIME DB SYNC (HTTPS REST API)
+    // 4. FIREBASE REALTIME DB SYNC (CONFLICT-FREE SUB-PATH & SERVER TIMESTAMP)
     // =========================================================================
-    function getFirebaseEndpoint() {
-      const base = (state.firebaseUrl || '').trim().replace(/\/+$/, '');
+    function normalizeFirebaseUrl(raw) {
+      const s = (raw || '').trim().replace(/\/+$/, '');
+      if (!s) return '';
+      // If user accidentally pastes console.firebase.google.com/.../database/<db>/..., extract db name
+      const m = s.match(/console\.firebase\.google\.com\/.*\/database\/([^/]+)/);
+      if (m && m[1]) {
+        return `https://${m[1]}.asia-southeast1.firebasedatabase.app`;
+      }
+      return s;
+    }
+
+    function getFirebaseBaseUrl() {
+      const base = normalizeFirebaseUrl(state.firebaseUrl);
       if (!base.startsWith('https://')) return null;
-      return `${base}/duodaily_room_${state.pin}.json`;
+      return `${base}/duodaily_room_${state.pin}`;
+    }
+
+    async function resolveFirebaseEndpoint() {
+      if (state.firebaseResolved && getFirebaseBaseUrl()) return true;
+      const candidates = [
+        normalizeFirebaseUrl(state.firebaseUrl),
+        ...DEFAULT_FIREBASE_CANDIDATES
+      ].filter((v, i, a) => v && v.startsWith('https://') && a.indexOf(v) === i);
+
+      let sawPermissionError = false;
+      for (const base of candidates) {
+        try {
+          const res = await fetch(`${base}/duodaily_room_${state.pin}/presence.json`);
+          if (res.ok) {
+            state.firebaseUrl = base;
+            state.firebaseResolved = true;
+            state.syncStatus = 'ok';
+            state.syncErrorMsg = '';
+            persistState();
+            return true;
+          }
+          if (res.status === 401 || res.status === 403) {
+            state.firebaseUrl = base;
+            sawPermissionError = true;
+          }
+        } catch (e) {}
+      }
+      if (sawPermissionError) {
+        state.syncStatus = 'error';
+        state.syncErrorMsg = 'Bị chặn quyền — Mở tab Rules trên Firebase';
+      } else {
+        state.syncStatus = 'error';
+        state.syncErrorMsg = 'Chưa kết nối được Firebase';
+      }
+      render();
+      return false;
+    }
+
+    async function pushMyLearned() {
+      if (state.syncMode !== 'firebase') return;
+      const root = getFirebaseBaseUrl();
+      if (!root) return;
+      try {
+        const res = await fetch(`${root}/days/${state.dayKey}/learned/${state.me}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.learned[state.me] || {})
+        });
+        state.syncStatus = res.ok ? 'ok' : 'error';
+        state.syncErrorMsg = res.ok ? '' : `HTTP ${res.status} — Kiểm tra Rules Firebase`;
+      } catch (e) {
+        state.syncStatus = 'error';
+        state.syncErrorMsg = 'Không kết nối được Firebase';
+      }
+    }
+
+    async function pushMyReady() {
+      if (state.syncMode !== 'firebase') return;
+      const root = getFirebaseBaseUrl();
+      if (!root) return;
+      try {
+        await fetch(`${root}/days/${state.dayKey}/challenge/ready/${state.me}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(!!state.challenge.ready[state.me])
+        });
+      } catch (e) {}
+    }
+
+    async function pushRoomMeta() {
+      if (state.syncMode !== 'firebase') return;
+      const root = getFirebaseBaseUrl();
+      if (!root) return;
+      try {
+        await fetch(`${root}/meta.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            streak: state.streak,
+            lastCompletedDay: state.lastCompletedDay
+          })
+        });
+      } catch (e) {}
     }
 
     async function pushFirebaseState() {
       if (state.syncMode !== 'firebase') return;
-      const url = getFirebaseEndpoint();
-      if (!url) return;
+      const root = getFirebaseBaseUrl();
+      if (!root) return;
       try {
-        state.presence[state.me] = Date.now();
+        // PATCH only challenge & streak under today's dayKey; NEVER touch presence/ or partner's learned/
         const payload = {
-          updatedAt: Date.now(),
-          presence: state.presence,
-          topicId: state.topicId,
-          learned: state.learned,
+          updatedAt: { '.sv': 'timestamp' },
           streak: state.streak,
           completedToday: state.completedToday,
           challenge: {
@@ -601,88 +794,148 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
             g3Submitted: state.challenge.g3Submitted
           }
         };
-        const res = await fetch(url, {
-          method: 'PUT',
+        const res = await fetch(`${root}/days/${state.dayKey}.json`, {
+          method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
         state.syncStatus = res.ok ? 'ok' : 'error';
+        state.syncErrorMsg = res.ok ? '' : `HTTP ${res.status} — Kiểm tra lại URL hoặc tab Rules trên Firebase`;
       } catch (e) {
         state.syncStatus = 'error';
-      }
-    }
-
-    async function pullFirebaseState() {
-      if (state.syncMode !== 'firebase') return;
-      const url = getFirebaseEndpoint();
-      if (!url) return;
-      try {
-        const res = await fetch(url);
-        if (!res.ok) {
-          state.syncStatus = 'error';
-          return;
-        }
-        const data = await res.json();
-        state.syncStatus = 'ok';
-        if (!data) return;
-        if (data.presence) {
-          state.presence = { ...data.presence, [state.me]: Date.now() };
-        }
-        if (data.learned) state.learned = data.learned;
-        if (typeof data.streak === 'number') state.streak = data.streak;
-        if (data.challenge) {
-          const prevStage = state.challenge.stage;
-          Object.assign(state.challenge, {
-            stage: data.challenge.stage || 'lobby',
-            ready: data.challenge.ready || { A: false, B: false },
-            scores: data.challenge.scores || { A: 0, B: 0 },
-            breakdown: data.challenge.breakdown || state.challenge.breakdown,
-            g1Round: data.challenge.g1Round ?? 0,
-            g1Matched: data.challenge.g1Matched || {},
-            g2Index: data.challenge.g2Index ?? 0,
-            g2Answers: data.challenge.g2Answers || {},
-            g2HintsUsed: data.challenge.g2HintsUsed || {},
-            g2Passed: data.challenge.g2Passed || {},
-            g3Index: data.challenge.g3Index ?? 0,
-            g3Submitted: data.challenge.g3Submitted || { A: null, B: null }
-          });
-          if (prevStage !== state.challenge.stage) {
-            if (state.challenge.stage === 'game1') setupGame1Round(state.challenge.g1Round);
-            if (state.challenge.stage === 'game3') startGame3Round(state.challenge.g3Index);
-          }
-        }
-        render();
-      } catch (e) {
-        state.syncStatus = 'error';
+        state.syncErrorMsg = 'Không kết nối được tới Firebase';
       }
     }
 
     async function sendPresenceHeartbeat() {
       if (state.syncMode !== 'firebase' || !state.authenticated) return;
-      const base = (state.firebaseUrl || '').trim().replace(/\/+$/, '');
-      if (!base.startsWith('https://')) return;
-      const now = Date.now();
-      state.presence[state.me] = now;
+      const root = getFirebaseBaseUrl();
+      if (!root) return;
       try {
-        await fetch(`${base}/duodaily_room_${state.pin}/presence/${state.me}.json`, {
+        const res = await fetch(`${root}/presence/${state.me}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(now)
+          body: JSON.stringify({ '.sv': 'timestamp' })
         });
-      } catch (e) {}
+        if (res.ok) {
+          const serverTs = await res.json();
+          if (typeof serverTs === 'number') state.presence[state.me] = serverTs;
+          state.syncStatus = 'ok';
+          state.syncErrorMsg = '';
+        } else {
+          state.syncStatus = 'error';
+          state.syncErrorMsg = `HTTP ${res.status} — Kiểm tra Rules Firebase cho duodaily_room_${state.pin}`;
+        }
+      } catch (e) {
+        state.syncStatus = 'error';
+        state.syncErrorMsg = 'Lỗi mạng khi gửi trạng thái Online';
+      }
+    }
+
+    async function pullFirebaseState() {
+      if (state.syncMode !== 'firebase') return;
+      const root = getFirebaseBaseUrl();
+      if (!root) return;
+      try {
+        const res = await fetch(`${root}.json`);
+        if (!res.ok) {
+          state.syncStatus = 'error';
+          state.syncErrorMsg = `HTTP ${res.status} — Kiểm tra URL hoặc Rules Firebase`;
+          render();
+          return;
+        }
+        const room = await res.json();
+        state.syncStatus = 'ok';
+        state.syncErrorMsg = '';
+        if (!room) {
+          render();
+          return;
+        }
+        if (room.presence) {
+          state.presence = {
+            A: Number(room.presence.A || 0),
+            B: Number(room.presence.B || 0)
+          };
+        }
+        if (room.meta) {
+          const last = room.meta.lastCompletedDay || '';
+          const today = getLocalDateKey();
+          const yest = getYesterdayDateKey();
+          state.lastCompletedDay = last;
+          state.completedToday = (last === today);
+          state.streak = (last === today || last === yest) ? Number(room.meta.streak || 0) : 0;
+        }
+        const dayData = room.days?.[state.dayKey];
+        if (dayData) {
+          if (dayData.learned) {
+            state.learned = {
+              A: dayData.learned.A || {},
+              B: dayData.learned.B || {}
+            };
+          }
+          if (typeof dayData.streak === 'number') state.streak = dayData.streak;
+          if (typeof dayData.completedToday === 'boolean') state.completedToday = dayData.completedToday;
+          if (dayData.challenge) {
+            const prevStage = state.challenge.stage;
+            Object.assign(state.challenge, {
+              stage: dayData.challenge.stage || 'lobby',
+              ready: dayData.challenge.ready || { A: false, B: false },
+              scores: dayData.challenge.scores || { A: 0, B: 0 },
+              breakdown: dayData.challenge.breakdown || state.challenge.breakdown,
+              g1Round: dayData.challenge.g1Round ?? 0,
+              g1Matched: dayData.challenge.g1Matched || {},
+              g2Index: dayData.challenge.g2Index ?? 0,
+              g2Answers: dayData.challenge.g2Answers || {},
+              g2HintsUsed: dayData.challenge.g2HintsUsed || {},
+              g2Passed: dayData.challenge.g2Passed || {},
+              g3Index: dayData.challenge.g3Index ?? 0,
+              g3Submitted: dayData.challenge.g3Submitted || { A: null, B: null }
+            });
+            if (prevStage !== state.challenge.stage) {
+              if (state.challenge.stage === 'game1') setupGame1Round(state.challenge.g1Round);
+              if (state.challenge.stage === 'game3') startGame3Round(state.challenge.g3Index);
+            }
+          }
+        }
+        // If partner went offline while on challenge tab, keep state clean
+        render();
+      } catch (e) {
+        state.syncStatus = 'error';
+        state.syncErrorMsg = 'Không kết nối được Firebase';
+      }
     }
 
     function startSyncPolling() {
       if (syncPollId) clearInterval(syncPollId);
-      if (state.syncMode === 'firebase' && getFirebaseEndpoint()) {
-        sendPresenceHeartbeat();
-        pullFirebaseState();
-        syncPollId = setInterval(() => {
-          sendPresenceHeartbeat();
-          pullFirebaseState();
-        }, 2500);
+      if (state.syncMode === 'firebase') {
+        resolveFirebaseEndpoint().then(ok => {
+          if (!ok) return;
+          sendPresenceHeartbeat().then(() => pullFirebaseState());
+          syncPollId = setInterval(() => {
+            sendPresenceHeartbeat().then(() => pullFirebaseState());
+          }, 2500);
+        });
       }
     }
+
+    // Midnight 00:00 auto-reset checker (every 1s updates countdown & resets topic right at 00:00)
+    setInterval(() => {
+      const nowKey = getLocalDateKey();
+      const cdEl = document.getElementById('midnight-countdown');
+      if (cdEl) cdEl.textContent = getCountdownToMidnight();
+      if (nowKey !== state.dayKey) {
+        state.dayKey = nowKey;
+        state.cardIndex = 0;
+        state.cardFlipped = false;
+        state.learned = { A: {}, B: {} };
+        state.completedToday = false;
+        state.tab = 'study';
+        resetChallengeToLobby();
+        persistState();
+        showToast('🌙 Đã sang 00:00 — Mở chủ đề mới của hôm nay!', 'success');
+        render();
+      }
+    }, 1000);
 
     // =========================================================================
     // 5. GAME FLOW LOGIC
@@ -979,9 +1232,13 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
       } else {
         ch.stage = 'result';
         if (!state.completedToday) {
-          state.streak += 1;
+          const today = getLocalDateKey();
+          const yest = getYesterdayDateKey();
+          state.streak = (state.lastCompletedDay === yest) ? (state.streak + 1) : 1;
+          state.lastCompletedDay = today;
           state.completedToday = true;
           persistState();
+          pushRoomMeta();
         }
         pushFirebaseState();
         render();
@@ -1007,6 +1264,7 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
             ${state.tab === 'study' ? renderStudyTab() : renderChallengeTab()}
           </main>
           ${state.showSettingsModal ? renderSettingsModal() : ''}
+          ${state.showStreakModal ? renderStreakModal() : ''}
         `;
       }
 
@@ -1085,30 +1343,25 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
                   <span class="font-extrabold text-slate-900 text-sm sm:text-base">${escapeHtml(meObj.name)}</span>
                   <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${isA ? 'bg-rose-100 text-rose-600' : 'bg-indigo-100 text-indigo-600'}">Người ${state.me}</span>
                 </div>
-                <div class="flex items-center gap-2 text-xs text-slate-500">
-                  <span class="inline-flex items-center gap-1 font-semibold text-amber-600">🔥 ${state.streak} ngày</span>
+                <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                  <button type="button" id="btn-open-streak" title="Xem các mốc lửa Streak" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-extrabold transition hover:scale-105 ${getStreakTier(state.streak).badgeBg} ${getStreakTier(state.streak).textCls}">
+                    ${renderFlameSVG(state.streak, 16, state.streak > 0, 'hdr')}
+                    <span>${state.streak}</span>
+                    ${state.streak > 0 && !state.completedToday ? '<span class="text-[9px] font-semibold opacity-75">• Giữ lửa!</span>' : ''}
+                  </button>
                   <span>•</span>
                   <span class="inline-flex items-center gap-1">
-                    <span class="w-2 h-2 rounded-full ${state.syncMode === 'firebase' ? (state.syncStatus === 'ok' ? 'bg-emerald-500' : 'bg-amber-400') : 'bg-sky-400'}"></span>
-                    ${state.syncMode === 'firebase' ? 'Online 2 máy' : 'Chế độ thử (1 máy)'}
+                    <span class="w-2 h-2 rounded-full ${state.syncMode === 'firebase' ? (state.syncStatus === 'ok' ? 'bg-emerald-500' : 'bg-rose-500') : 'bg-amber-400'}"></span>
+                    ${state.syncMode === 'firebase' ? (state.syncStatus === 'ok' ? 'Đã kết nối Firebase' : (state.syncErrorMsg || 'Đang nối Firebase...')) : 'Chưa gắn link Firebase'}
                   </span>
                 </div>
               </div>
             </div>
 
             <div class="flex items-center gap-1.5">
-              ${state.syncMode === 'local' ? `
-                <button id="btn-toggle-partner-online" type="button" title="Bật/tắt giả lập nửa kia online khi thử trên 1 máy" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold border transition ${state.localPartnerOnline ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
-                  <span class="w-2 h-2 rounded-full ${state.localPartnerOnline ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
-                  <span>${escapeHtml(partnerObj.name)} ${state.localPartnerOnline ? 'Online' : 'Offline'}</span>
-                </button>
-              ` : ''}
-              <button id="btn-switch-role" type="button" title="Đổi góc nhìn sang ${escapeHtml(partnerObj.name)}" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold border transition ${isA ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}">
-                <span>⇄</span>
-                <span class="hidden sm:inline">${escapeHtml(partnerObj.name)}</span>
-              </button>
-              <button id="btn-open-settings" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" aria-label="Cài đặt">
+              <button id="btn-open-settings" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" aria-label="Cài đặt">
                 <i data-lucide="settings" class="w-4 h-4"></i>
+                <span>Cài đặt</span>
               </button>
             </div>
           </div>
@@ -1155,17 +1408,20 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
 
       return `
         <div class="space-y-4">
-          <!-- Topic Selector -->
-          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            ${TOPICS.map(t => `
-              <button type="button" data-topic="${t.id}" class="shrink-0 px-3.5 py-2 rounded-2xl border text-left transition flex items-center gap-2 ${t.id === state.topicId ? 'bg-white border-rose-300 shadow-sm ring-2 ring-rose-100' : 'bg-white/60 border-white hover:bg-white'}">
-                <span class="text-xl">${t.emoji}</span>
-                <div>
-                  <div class="text-xs font-bold text-slate-800">${escapeHtml(t.title)}</div>
-                  <div class="text-[10px] text-slate-400">${escapeHtml(t.subtitle)}</div>
-                </div>
-              </button>
-            `).join('')}
+          <!-- Single Daily Topic Banner (auto-resets at 00:00) -->
+          <div class="bg-gradient-to-r ${topic.accent} text-white rounded-3xl p-4 shadow-md flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl shrink-0">${topic.emoji}</div>
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-white/85">Chủ đề hôm nay • ${escapeHtml(state.dayKey)}</div>
+                <div class="text-base sm:text-lg font-extrabold leading-tight">${escapeHtml(topic.title)}</div>
+                <div class="text-xs text-white/80">${escapeHtml(topic.subtitle)}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0 bg-black/15 rounded-2xl px-3 py-2">
+              <div class="text-[10px] text-white/80">Đổi chủ đề lúc 00:00</div>
+              <div id="midnight-countdown" class="font-mono text-sm font-extrabold tracking-wider">${getCountdownToMidnight()}</div>
+            </div>
           </div>
 
           <!-- Progress Card for Both Partners -->
@@ -1559,11 +1815,7 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
                   </button>
                   <button type="button" data-cheer="🔥" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-amber-50 text-xs font-bold transition">🔥 Cổ vũ</button>
                   <button type="button" data-cheer="💖" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-rose-50 text-xs font-bold transition">💖 Tiếp sức</button>
-                  ${state.syncMode === 'local' ? `
-                    <button type="button" id="btn-g2-quick-switch" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold transition">
-                      ⇄ Đổi sang ${escapeHtml(ownerObj.name)} để điền ô này
-                    </button>
-                  ` : ''}
+
                 </div>
               </div>
             `}
@@ -1691,9 +1943,11 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
       return `
         <div class="bg-white/95 rounded-3xl p-6 shadow-md border border-white text-center space-y-5">
           <div>
-            <div class="text-5xl mb-2">🏆</div>
+            <div class="flex justify-center mb-2">${renderFlameSVG(state.streak, 60, true, 'res')}</div>
             <h2 class="text-2xl font-extrabold text-slate-900">Hoàn thành Thử thách hôm nay!</h2>
-            <p class="text-sm text-slate-500 mt-1">Chuỗi ngày chung đã tăng lên <b class="text-amber-600">🔥 ${state.streak} ngày</b></p>
+            <p class="text-sm text-slate-500 mt-1">
+              Chuỗi lửa chung: <b class="${getStreakTier(state.streak).textCls}">${state.streak} ngày (${escapeHtml(getStreakTier(state.streak).label)})</b>
+            </p>
           </div>
 
           <div class="p-4 rounded-2xl bg-gradient-to-r from-rose-500 to-indigo-500 text-white shadow-md">
@@ -1732,6 +1986,71 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
             <button type="button" id="btn-back-study" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
               📚 Về mục Từ vựng
             </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // TIKTOK-STYLE STREAK MILESTONES MODAL (3, 10, 30, 100, 200+)
+    // -------------------------------------------------------------------------
+    function renderStreakModal() {
+      const tier = getStreakTier(state.streak);
+      const nextM = getNextMilestone(state.streak);
+      const prevM = [...STREAK_MILESTONES].reverse().find(m => m <= state.streak) || 0;
+      const pct = nextM ? Math.min(100, Math.round(((state.streak - prevM) / (nextM - prevM)) * 100)) : 100;
+
+      return `
+        <div id="streak-backdrop" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-slate-900">Chuỗi Lửa Cặp Đôi</h3>
+              <button type="button" id="btn-close-streak" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500">✕</button>
+            </div>
+
+            <!-- Big Flame Hero -->
+            <div class="p-5 rounded-3xl border text-center ${tier.badgeBg}">
+              <div class="flex justify-center mb-2">${renderFlameSVG(state.streak, 68, state.streak > 0, 'hero')}</div>
+              <div class="text-3xl font-extrabold ${tier.textCls}">${state.streak} ngày</div>
+              <div class="text-xs font-bold uppercase tracking-wider mt-0.5 ${tier.textCls}">${escapeHtml(tier.label)}</div>
+              <div class="text-xs text-slate-500 mt-2">
+                ${state.completedToday
+                  ? '✓ Hôm nay Akit & NgHa đã thắp lửa thành công!'
+                  : '⏳ Hoàn thành Thử thách hôm nay trước 00:00 để giữ lửa!'}
+              </div>
+              ${nextM ? `
+                <div class="mt-3 space-y-1">
+                  <div class="flex justify-between text-[11px] font-semibold text-slate-500">
+                    <span>Tiến độ mốc ${nextM} ngày</span>
+                    <span>Còn ${nextM - state.streak} ngày</span>
+                  </div>
+                  <div class="h-2 bg-white/80 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-rose-500 to-indigo-500 rounded-full transition-all" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              ` : `<div class="mt-2 text-xs font-bold text-fuchsia-600">✨ Đã chạm đỉnh Lửa Huyền Thoại 200+ ngày!</div>`}
+            </div>
+
+            <!-- All Milestones Showcase -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Các mốc đổi màu lửa</div>
+              <div class="grid grid-cols-5 gap-2">
+                ${STREAK_MILESTONES.map(m => {
+                  const t = getStreakTier(m);
+                  const unlocked = state.streak >= m;
+                  return `
+                    <div class="p-2.5 rounded-2xl border text-center transition ${unlocked ? `${t.badgeBg} shadow-sm` : 'bg-slate-50 border-slate-200 opacity-55'}">
+                      <div class="flex justify-center">${renderFlameSVG(m, 28, true, 'ms' + m)}</div>
+                      <div class="text-xs font-extrabold mt-1 ${unlocked ? t.textCls : 'text-slate-600'}">${m}</div>
+                      <div class="text-[9px] font-semibold text-slate-400 leading-tight mt-0.5">${unlocked ? 'Đã mở' : 'Khóa'}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <p class="text-[11px] text-slate-400 text-center pt-1">
+                3 ngày: Cam • 10 ngày: Hồng đỏ • 30 ngày: Tím • 100 ngày: Xanh dương • 200+ ngày: Cầu vồng
+              </p>
+            </div>
           </div>
         </div>
       `;
@@ -1788,8 +2107,7 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
             </div>
 
             <div class="flex gap-2 pt-2">
-              <button type="button" id="btn-logout" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">Đổi nhân vật</button>
-              <button type="button" id="btn-save-settings" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-indigo-500 text-white text-sm font-bold shadow-sm">Lưu thay đổi</button>
+              <button type="button" id="btn-save-settings" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-indigo-500 text-white text-sm font-bold shadow-sm">Lưu thay đổi & Kết nối</button>
             </div>
           </div>
         </div>
@@ -1836,23 +2154,21 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
         }
       });
 
-      // Header controls
-      document.getElementById('btn-toggle-partner-online')?.addEventListener('click', () => {
-        state.localPartnerOnline = !state.localPartnerOnline;
-        if (!state.localPartnerOnline && state.tab === 'challenge') {
-          clearG3Timer();
-          state.tab = 'study';
-        }
-        const partnerKey = state.me === 'A' ? 'B' : 'A';
-        showToast(`${state.players[partnerKey].name} đã ${state.localPartnerOnline ? 'Online — Đã mở khóa Thử thách!' : 'Offline'}`, state.localPartnerOnline ? 'success' : 'info');
+      // Header controls (character is locked after login — no role switching)
+
+      document.getElementById('btn-open-streak')?.addEventListener('click', () => {
+        state.showStreakModal = true;
         render();
       });
-
-      document.getElementById('btn-switch-role')?.addEventListener('click', () => {
-        state.me = state.me === 'A' ? 'B' : 'A';
-        persistState();
-        showToast(`Đã chuyển sang góc nhìn của ${state.players[state.me].name}`, 'info');
+      document.getElementById('btn-close-streak')?.addEventListener('click', () => {
+        state.showStreakModal = false;
         render();
+      });
+      document.getElementById('streak-backdrop')?.addEventListener('click', e => {
+        if (e.target.id === 'streak-backdrop') {
+          state.showStreakModal = false;
+          render();
+        }
       });
 
       document.getElementById('btn-open-settings')?.addEventListener('click', () => {
@@ -1872,17 +2188,7 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
         });
       });
 
-      // Study tab
-      document.querySelectorAll('[data-topic]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.topicId = btn.dataset.topic;
-          state.cardIndex = 0;
-          state.cardFlipped = false;
-          resetChallengeToLobby();
-          persistState();
-          render();
-        });
-      });
+      // Study tab (1 topic per day, auto-resets at 00:00)
 
       document.getElementById('btn-toggle-study-mode')?.addEventListener('click', () => {
         state.studyMode = state.studyMode === 'flashcard' ? 'list' : 'flashcard';
@@ -1921,7 +2227,7 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
         if (!state.learned[state.me]) state.learned[state.me] = {};
         state.learned[state.me][w.id] = !state.learned[state.me][w.id];
         persistState();
-        pushFirebaseState();
+        pushMyLearned();
         render();
       });
 
@@ -1931,7 +2237,7 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
           if (!state.learned[state.me]) state.learned[state.me] = {};
           state.learned[state.me][wid] = !state.learned[state.me][wid];
           persistState();
-          pushFirebaseState();
+          pushMyLearned();
           render();
         });
       });
@@ -1947,7 +2253,7 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
       // Challenge Lobby
       document.getElementById('btn-ready-me')?.addEventListener('click', () => {
         state.challenge.ready[state.me] = !state.challenge.ready[state.me];
-        pushFirebaseState();
+        pushMyReady();
         render();
       });
 
@@ -2010,12 +2316,7 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
         render();
       });
 
-      document.getElementById('btn-g2-quick-switch')?.addEventListener('click', () => {
-        const owner = getTopic().listeningScript[state.challenge.g2Index].blankOwner;
-        state.me = owner;
-        persistState();
-        render();
-      });
+
 
       document.querySelectorAll('[data-cheer]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2062,13 +2363,7 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
           render();
         });
       });
-      document.getElementById('btn-logout')?.addEventListener('click', () => {
-        state.authenticated = false;
-        state.showSettingsModal = false;
-        state.pinInput = '';
-        persistState();
-        render();
-      });
+
       document.getElementById('btn-save-settings')?.addEventListener('click', () => {
         const nA = document.getElementById('set-name-a')?.value.trim();
         const nB = document.getElementById('set-name-b')?.value.trim();
@@ -2078,7 +2373,11 @@ firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asi
         if (nA) state.players.A.name = nA;
         if (nB) state.players.B.name = nB;
         if (newPin && newPin.length === 4) state.pin = newPin;
-        if (typeof fbUrl === 'string') state.firebaseUrl = fbUrl;
+        if (typeof fbUrl === 'string' && fbUrl.trim()) {
+          state.firebaseUrl = normalizeFirebaseUrl(fbUrl);
+          state.firebaseResolved = false;
+          state.syncMode = 'firebase';
+        }
 
         state.showSettingsModal = false;
         persistState();
