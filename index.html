@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuoDaily — Học Từ Vựng & Listening Cho Cặp Đôi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #fff5f7 0%, #f5f3ff 55%, #eef2ff 100%);
+      min-height: 100vh;
+    }
+    .card-flip {
+      perspective: 1000px;
+    }
+    .card-inner {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-70px) scale(1.3); opacity: 0; }
+    }
+    .float-emoji {
+      animation: floatUp 1.1s ease-out forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: shake 0.3s ease-in-out;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-rose-200 selection:text-rose-900">
+  <div id="app" class="max-w-3xl mx-auto px-3 sm:px-5 py-4 pb-24"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[90%] max-w-md"></div>
+
+  <!-- Floating Reaction Container -->
+  <div id="reaction-layer" class="fixed inset-0 pointer-events-none z-40 overflow-hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA: 3 EVERYDAY LIFE TOPICS x 10 WORDS EACH
+    // =========================================================================
+    const TOPICS = [
+      {
+        id: 'kitchen',
+        title: 'Bếp núc & Ăn uống',
+        subtitle: 'Kitchen & Daily Meals',
+        emoji: '🍳',
+        accent: 'from-rose-500 to-orange-400',
+        words: [
+          {
+            id: 'k1', word: 'leftovers', phonetic: '/ˈlef.təʊ.vəz/', pos: 'n',
+            enDef: 'Food remaining after a meal is finished',
+            vi: 'Đồ ăn thừa (còn lại sau bữa ăn)',
+            example: "Let's heat up the leftovers from dinner for lunch today.",
+            icon: '🥡', bg: 'from-amber-100 to-orange-100',
+            sceneLabel: 'Hộp đồ ăn còn dư từ tối qua'
+          },
+          {
+            id: 'k2', word: 'grocery', phonetic: '/ˈɡrəʊ.sər.i/', pos: 'n',
+            enDef: 'Food and household items bought at a store',
+            vi: 'Đồ đi chợ, thực phẩm siêu thị',
+            example: 'Can you help me carry the grocery bags to the kitchen?',
+            icon: '🛒', bg: 'from-emerald-100 to-teal-100',
+            sceneLabel: 'Xe đẩy đầy rau củ và đồ siêu thị'
+          },
+          {
+            id: 'k3', word: 'apron', phonetic: '/ˈeɪ.prən/', pos: 'n',
+            enDef: 'A cloth worn over clothes while cooking',
+            vi: 'Tạp dề nấu ăn',
+            example: 'Put on your apron so you do not splash oil on your shirt.',
+            icon: '🧑‍🍳', bg: 'from-rose-100 to-pink-100',
+            sceneLabel: 'Chiếc tạp dề đeo trước ngực khi vào bếp'
+          },
+          {
+            id: 'k4', word: 'kettle', phonetic: '/ˈket.əl/', pos: 'n',
+            enDef: 'A pot or electric jug for boiling water',
+            vi: 'Ấm đun nước',
+            example: 'I will turn on the kettle to make us two cups of tea.',
+            icon: '🫖', bg: 'from-sky-100 to-cyan-100',
+            sceneLabel: 'Ấm nước đang sôi bốc khói'
+          },
+          {
+            id: 'k5', word: 'recipe', phonetic: '/ˈres.ə.pi/', pos: 'n',
+            enDef: 'Step-by-step instructions to cook a dish',
+            vi: 'Công thức nấu ăn',
+            example: 'I found an easy pasta recipe we can try this evening.',
+            icon: '📖', bg: 'from-yellow-100 to-amber-100',
+            sceneLabel: 'Sổ ghi các bước chế biến món ăn'
+          },
+          {
+            id: 'k6', word: 'chop', phonetic: '/tʃɒp/', pos: 'v',
+            enDef: 'To cut food into smaller pieces with a knife',
+            vi: 'Thái, băm, cắt nhỏ',
+            example: 'You wash the vegetables and I will chop the garlic.',
+            icon: '🔪', bg: 'from-slate-100 to-zinc-200',
+            sceneLabel: 'Dao và thớt đang cắt nhỏ hành tỏi'
+          },
+          {
+            id: 'k7', word: 'simmer', phonetic: '/ˈsɪm.ər/', pos: 'v',
+            enDef: 'To cook slowly just below boiling point',
+            vi: 'Đun nhỏ lửa, ninh liu riu',
+            example: 'Let the soup simmer for ten minutes to get more flavor.',
+            icon: '🍲', bg: 'from-orange-100 to-red-100',
+            sceneLabel: 'Nồi súp đang sôi lăn tăn trên lửa nhỏ'
+          },
+          {
+            id: 'k8', word: 'crispy', phonetic: '/ˈkrɪs.pi/', pos: 'adj',
+            enDef: 'Pleasantly hard, dry, and crunchy when bitten',
+            vi: 'Giòn rụm',
+            example: 'The fried chicken skin turned out super crispy tonight.',
+            icon: '🍗', bg: 'from-amber-100 to-yellow-100',
+            sceneLabel: 'Miếng gà rán vàng ươm, cắn nghe rộp rộp'
+          },
+          {
+            id: 'k9', word: 'seasoning', phonetic: '/ˈsiː.zən.ɪŋ/', pos: 'n',
+            enDef: 'Salt, pepper, or herbs added for flavor',
+            vi: 'Gia vị nêm nếm',
+            example: 'Taste the sauce and tell me if it needs more seasoning.',
+            icon: '🧂', bg: 'from-purple-100 to-fuchsia-100',
+            sceneLabel: 'Lọ muối, tiêu và các loại gia vị'
+          },
+          {
+            id: 'k10', word: 'takeout', phonetic: '/ˈteɪk.aʊt/', pos: 'n',
+            enDef: 'Cooked restaurant food bought to eat at home',
+            vi: 'Đồ ăn mua mang về',
+            example: 'We are both tired, so let us order takeout tonight.',
+            icon: '🛍️', bg: 'from-indigo-100 to-blue-100',
+            sceneLabel: 'Túi đồ ăn đặt từ quán mang về nhà'
+          }
+        ],
+        listeningScript: [
+          { speaker: 'A', blankOwner: 'A', sentence: "We are too tired to cook, should we order ___ tonight?", answer: 'takeout' },
+          { speaker: 'B', blankOwner: 'B', sentence: "Actually, we still have some ___ in the fridge from yesterday.", answer: 'leftovers' },
+          { speaker: 'A', blankOwner: 'A', sentence: "Good idea! I will turn on the ___ to make hot tea too.", answer: 'kettle' },
+          { speaker: 'B', blankOwner: 'B', sentence: "Wait, let me ___ some green onions to put on top.", answer: 'chop' },
+          { speaker: 'A', blankOwner: 'A', sentence: "Can you taste the soup? I think it needs a bit more ___.", answer: 'seasoning' },
+          { speaker: 'B', blankOwner: 'B', sentence: "Yum, and the garlic bread is super ___!", answer: 'crispy' }
+        ]
+      },
+      {
+        id: 'weekend',
+        title: 'Cuối tuần ở nhà',
+        subtitle: 'Cozy Weekend & Chores',
+        emoji: '🛋️',
+        accent: 'from-indigo-500 to-purple-500',
+        words: [
+          {
+            id: 'w1', word: 'blanket', phonetic: '/ˈblæŋ.kɪt/', pos: 'n',
+            enDef: 'A warm, soft cover used on a bed or sofa',
+            vi: 'Chăn, mền',
+            example: 'Grab the blanket and come watch this movie with me.',
+            icon: '🛏️', bg: 'from-indigo-100 to-violet-100',
+            sceneLabel: 'Chiếc chăn mềm đắp trên sofa'
+          },
+          {
+            id: 'w2', word: 'nap', phonetic: '/næp/', pos: 'n',
+            enDef: 'A short, light sleep taken during the day',
+            vi: 'Giấc ngủ trưa / ngủ ngắn',
+            example: 'I am going to take a quick twenty-minute nap.',
+            icon: '😴', bg: 'from-blue-100 to-indigo-100',
+            sceneLabel: 'Chợp mắt nghỉ ngơi buổi trưa'
+          },
+          {
+            id: 'w3', word: 'laundry', phonetic: '/ˈlɔːn.dri/', pos: 'n',
+            enDef: 'Clothes and sheets that need washing',
+            vi: 'Quần áo cần giặt',
+            example: 'Let us finish the laundry before it starts raining.',
+            icon: '🧺', bg: 'from-cyan-100 to-sky-100',
+            sceneLabel: 'Giỏ quần áo chuẩn bị cho vào máy giặt'
+          },
+          {
+            id: 'w4', word: 'broom', phonetic: '/bruːm/', pos: 'n',
+            enDef: 'A long-handled brush for sweeping floors',
+            vi: 'Cây chổi quét nhà',
+            example: 'Where did you put the broom? I spilled some crumbs.',
+            icon: '🧹', bg: 'from-amber-100 to-yellow-100',
+            sceneLabel: 'Cây chổi dùng để quét sàn nhà'
+          },
+          {
+            id: 'w5', word: 'pillow', phonetic: '/ˈpɪl.əʊ/', pos: 'n',
+            enDef: 'A soft cushion for resting your head',
+            vi: 'Cái gối',
+            example: 'Stop stealing my pillow in the middle of the night!',
+            icon: '☁️', bg: 'from-slate-100 to-blue-100',
+            sceneLabel: 'Chiếc gối êm ái để kê đầu ngủ'
+          },
+          {
+            id: 'w6', word: 'cozy', phonetic: '/ˈkəʊ.zi/', pos: 'adj',
+            enDef: 'Warm, comfortable, and relaxing inside',
+            vi: 'Ấm cúng, dễ chịu',
+            example: 'Our living room feels so cozy when it rains outside.',
+            icon: '🕯️', bg: 'from-orange-100 to-amber-100',
+            sceneLabel: 'Góc phòng đèn vàng ấm áp ngày mưa'
+          },
+          {
+            id: 'w7', word: 'snack', phonetic: '/snæk/', pos: 'n',
+            enDef: 'A small light food eaten between meals',
+            vi: 'Đồ ăn vặt',
+            example: 'Do you want a salty snack while we play games?',
+            icon: '🍿', bg: 'from-rose-100 to-orange-100',
+            sceneLabel: 'Bỏng ngô và bánh ăn vặt xem phim'
+          },
+          {
+            id: 'w8', word: 'vacuum', phonetic: '/ˈvæk.juːm/', pos: 'v',
+            enDef: 'To clean floors using a suction machine',
+            vi: 'Hút bụi',
+            example: 'I will vacuum the bedroom while you fold the clothes.',
+            icon: '🔌', bg: 'from-emerald-100 to-cyan-100',
+            sceneLabel: 'Dọn dẹp bụi trên thảm bằng máy hút bụi'
+          },
+          {
+            id: 'w9', word: 'balcony', phonetic: '/ˈbæl.kə.ni/', pos: 'n',
+            enDef: 'A small outdoor area attached to an upper floor',
+            vi: 'Ban công',
+            example: 'Let us drink our morning coffee out on the balcony.',
+            icon: '🪴', bg: 'from-green-100 to-emerald-100',
+            sceneLabel: 'Góc ban công có chậu cây và 2 chiếc ghế'
+          },
+          {
+            id: 'w10', word: 'playlist', phonetic: '/ˈpleɪ.lɪst/', pos: 'n',
+            enDef: 'A chosen list of songs to listen to',
+            vi: 'Danh sách phát nhạc',
+            example: 'Put on our chill Sunday playlist while we clean.',
+            icon: '🎵', bg: 'from-fuchsia-100 to-purple-100',
+            sceneLabel: 'Danh sách các bài hát yêu thích của 2 đứa'
+          }
+        ],
+        listeningScript: [
+          { speaker: 'A', blankOwner: 'A', sentence: "Let us put on our chill ___ while we tidy the room.", answer: 'playlist' },
+          { speaker: 'B', blankOwner: 'B', sentence: "Sure! I will do the ___ first while the sun is out.", answer: 'laundry' },
+          { speaker: 'A', blankOwner: 'A', sentence: "Great, then I will ___ the carpet in the living room.", answer: 'vacuum' },
+          { speaker: 'B', blankOwner: 'B', sentence: "After that, let us have coffee out on the ___.", answer: 'balcony' },
+          { speaker: 'A', blankOwner: 'A', sentence: "And grab a ___ and some popcorn for a movie!", answer: 'blanket' },
+          { speaker: 'B', blankOwner: 'B', sentence: "Sounds so ___, best Sunday ever.", answer: 'cozy' }
+        ]
+      },
+      {
+        id: 'date',
+        title: 'Hẹn hò & Đi chơi',
+        subtitle: 'Date Night & Outing',
+        emoji: '🌅',
+        accent: 'from-pink-500 to-violet-500',
+        words: [
+          {
+            id: 'd1', word: 'ticket', phonetic: '/ˈtɪk.ɪt/', pos: 'n',
+            enDef: 'A pass that lets you enter a movie or event',
+            vi: 'Vé vào cửa / vé xem phim',
+            example: 'I already booked our movie ticket for the 8 PM show.',
+            icon: '🎟️', bg: 'from-rose-100 to-amber-100',
+            sceneLabel: 'Cặp vé xem phim cuối tuần'
+          },
+          {
+            id: 'd2', word: 'menu', phonetic: '/ˈmen.juː/', pos: 'n',
+            enDef: 'A list of food and drinks at a restaurant',
+            vi: 'Thực đơn',
+            example: 'Take a look at the menu and pick whatever you like.',
+            icon: '📋', bg: 'from-orange-100 to-yellow-100',
+            sceneLabel: 'Cuốn thực đơn chọn món ở nhà hàng'
+          },
+          {
+            id: 'd3', word: 'umbrella', phonetic: '/ʌmˈbrel.ə/', pos: 'n',
+            enDef: 'A folding cover used to stay dry in the rain',
+            vi: 'Cây dù, cái ô',
+            example: 'Bring an umbrella, the sky looks cloudy this evening.',
+            icon: '☂️', bg: 'from-sky-100 to-indigo-100',
+            sceneLabel: 'Chiếc ô che mưa cho cả hai người'
+          },
+          {
+            id: 'd4', word: 'sunset', phonetic: '/ˈsʌn.set/', pos: 'n',
+            enDef: 'The time in the evening when the sun goes down',
+            vi: 'Hoàng hôn',
+            example: 'Let us walk by the river and watch the sunset together.',
+            icon: '🌇', bg: 'from-orange-200 to-pink-200',
+            sceneLabel: 'Bầu trời cam tím lúc mặt trời lặn'
+          },
+          {
+            id: 'd5', word: 'bill', phonetic: '/bɪl/', pos: 'n',
+            enDef: 'A note showing the total money to pay',
+            vi: 'Hóa đơn tính tiền',
+            example: 'Excuse me, could we get the bill please?',
+            icon: '🧾', bg: 'from-slate-100 to-emerald-100',
+            sceneLabel: 'Tờ hóa đơn thanh toán sau bữa ăn'
+          },
+          {
+            id: 'd6', word: 'booth', phonetic: '/buːθ/', pos: 'n',
+            enDef: 'A cozy corner table with padded bench seats',
+            vi: 'Bàn ghế sofa góc quán',
+            example: 'Let us ask for that quiet booth by the window.',
+            icon: '🛋️', bg: 'from-purple-100 to-pink-100',
+            sceneLabel: 'Góc bàn ghế đệm riêng tư cạnh cửa sổ'
+          },
+          {
+            id: 'd7', word: 'dessert', phonetic: '/dɪˈzɜːt/', pos: 'n',
+            enDef: 'A sweet dish eaten at the end of a meal',
+            vi: 'Món tráng miệng',
+            example: 'Should we share a chocolate cake for dessert?',
+            icon: '🍰', bg: 'from-pink-100 to-rose-100',
+            sceneLabel: 'Miếng bánh ngọt ăn sau bữa chính'
+          },
+          {
+            id: 'd8', word: 'stroll', phonetic: '/strəʊl/', pos: 'v',
+            enDef: 'To walk slowly and calmly for pleasure',
+            vi: 'Đi dạo thong thả',
+            example: 'Let us stroll through the park after dinner.',
+            icon: '🚶‍♀️', bg: 'from-emerald-100 to-lime-100',
+            sceneLabel: 'Nắm tay nhau đi bộ chậm rãi trong công viên'
+          },
+          {
+            id: 'd9', word: 'traffic', phonetic: '/ˈtræf.ɪk/', pos: 'n',
+            enDef: 'Cars and bikes moving along the street',
+            vi: 'Giao thông, xe cộ',
+            example: 'We should leave early to avoid the evening traffic.',
+            icon: '🚦', bg: 'from-red-100 to-amber-100',
+            sceneLabel: 'Đèn đỏ và dòng xe giờ tan tầm'
+          },
+          {
+            id: 'd10', word: 'souvenir', phonetic: '/ˌsuː.vənˈɪər/', pos: 'n',
+            enDef: 'A small gift kept to remember a place',
+            vi: 'Quà lưu niệm',
+            example: 'Let us buy a cute fridge magnet as a souvenir.',
+            icon: '🎁', bg: 'from-violet-100 to-indigo-100',
+            sceneLabel: 'Món quà nhỏ mang về làm kỷ niệm'
+          }
+        ],
+        listeningScript: [
+          { speaker: 'A', blankOwner: 'A', sentence: "Let us leave early so we do not get stuck in ___.", answer: 'traffic' },
+          { speaker: 'B', blankOwner: 'B', sentence: "Don't forget an ___, it looks like it might rain!", answer: 'umbrella' },
+          { speaker: 'A', blankOwner: 'A', sentence: "I already saved our movie ___ on my phone.", answer: 'ticket' },
+          { speaker: 'B', blankOwner: 'B', sentence: "After the movie, let us share an ice cream for ___.", answer: 'dessert' },
+          { speaker: 'A', blankOwner: 'A', sentence: "Then we can ___ along the river and talk.", answer: 'stroll' },
+          { speaker: 'B', blankOwner: 'B', sentence: "And watch the ___ before heading home!", answer: 'sunset' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & PERSISTENCE (LOCAL + OPTIONAL FIREBASE REST SYNC)
+    // =========================================================================
+    const STORAGE_KEY = 'duodaily_couple_app_v2';
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    }
+
+    function persistState() {
+      try {
+        const toSave = {
+          players: state.players,
+          pin: state.pin,
+          me: state.me,
+          authenticated: state.authenticated,
+          topicId: state.topicId,
+          learned: state.learned,
+          streak: state.streak,
+          completedToday: state.completedToday,
+          firebaseUrl: state.firebaseUrl,
+          syncMode: state.syncMode
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    const saved = loadSaved();
+
+    const state = {
+      players: saved?.players || {
+        A: { name: 'Akit', avatar: '🦊', color: 'rose' },
+        B: { name: 'NgHa', avatar: '🐰', color: 'indigo' }
+      },
+      pin: saved?.pin || '3010',
+      presence: { A: 0, B: 0 },
+      localPartnerOnline: false,
+      me: saved?.me || 'A', // 'A' or 'B'
+      authenticated: saved?.authenticated || false,
+      pinInput: '',
+      pinError: '',
+      selectedRoleOnLogin: saved?.me || 'A',
+
+      // Sync settings
+      syncMode: saved?.syncMode || 'firebase',
+firebaseUrl: saved?.firebaseUrl || 'https://hoc-tieng-anh-5f7fa-default-rtdb.asia-southeast1.firebasedatabase.app/', // 'local' | 'firebase'
+      firebaseUrl: saved?.firebaseUrl || '',
+      syncStatus: 'idle', // 'idle' | 'ok' | 'error'
+      showSettingsModal: false,
+
+      // Main navigation
+      tab: 'study', // 'study' | 'challenge'
+      topicId: saved?.topicId || 'kitchen',
+      studyMode: 'flashcard', // 'flashcard' | 'list'
+      cardIndex: 0,
+      cardFlipped: false,
+      speechRate: 1.0,
+      learned: saved?.learned || { A: {}, B: {} },
+      streak: saved?.streak ?? 3,
+      completedToday: saved?.completedToday || false,
+
+      // Challenge state (shared between A & B)
+      challenge: {
+        stage: 'lobby', // 'lobby' | 'game1' | 'game2' | 'game3' | 'result'
+        ready: { A: false, B: false },
+        botMode: true, // In local mode, bot simulates partner in Game 3 (or user can toggle split input)
+        scores: { A: 0, B: 0 },
+        breakdown: {
+          g1: { A: 0, B: 0 },
+          g2: { A: 0, B: 0 },
+          g3: { A: 0, B: 0 }
+        },
+
+        // Game 1: English definition matching (2 rounds x 5 pairs)
+        g1Round: 0,
+        g1SelectedWord: null,
+        g1SelectedDef: null,
+        g1Matched: {}, // { wordId: 'A' | 'B' }
+        g1OrderWords: [],
+        g1OrderDefs: [],
+        g1WrongFlash: null,
+
+        // Game 2: Turn-based listening fill-in-the-blank
+        g2Index: 0,
+        g2Answers: {}, // { idx: { value, correct, by } }
+        g2Input: '',
+        g2HintsUsed: {}, // { idx: number }
+        g2Passed: {}, // { idx: true } -> partner can help!
+        g2WrongShake: false,
+
+        // Game 3: Image speed typing race (5 words, time-decay score)
+        g3Words: [],
+        g3Index: 0,
+        g3TimeLeft: 20,
+        g3RoundDone: false,
+        g3Inputs: { A: '', B: '' },
+        g3Submitted: { A: null, B: null }, // { timeTaken, points, correct }
+        g3BotTargetTime: 8,
+        g3WrongShake: { A: false, B: false }
+      }
+    };
+
+    let g3TimerId = null;
+    let syncPollId = null;
+
+    // =========================================================================
+    // 3. HELPERS: AUDIO, TOAST, REACTIONS, SHUFFLE
+    // =========================================================================
+    function getTopic() {
+      return TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+    }
+
+    function isPlayerOnline(playerKey) {
+      if (!state.authenticated) return false;
+      if (playerKey === state.me) return true;
+      if (state.syncMode === 'firebase') {
+        const lastSeen = state.presence?.[playerKey] || 0;
+        return Date.now() - lastSeen < 12000;
+      }
+      return !!state.localPartnerOnline;
+    }
+
+    function areBothOnline() {
+      return isPlayerOnline('A') && isPlayerOnline('B');
+    }
+
+    function speakText(text, rate = state.speechRate) {
+      try {
+        if (!('speechSynthesis' in window)) {
+          showToast('Trình duyệt không hỗ trợ đọc giọng nói.', 'warn');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = rate;
+        const voices = window.speechSynthesis.getVoices();
+        const enVoice = voices.find(v => v.lang.startsWith('en-US')) || voices.find(v => v.lang.startsWith('en'));
+        if (enVoice) utter.voice = enVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('Không thể phát âm thanh lúc này.', 'warn');
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-900 text-white',
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-500 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      el.className = `${styles[type] || styles.info} px-4 py-2.5 rounded-2xl shadow-lg text-sm font-medium text-center transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    function spawnFloatingReaction(emoji) {
+      const layer = document.getElementById('reaction-layer');
+      if (!layer) return;
+      for (let i = 0; i < 4; i++) {
+        const span = document.createElement('span');
+        span.textContent = emoji;
+        span.className = 'float-emoji fixed text-3xl select-none';
+        span.style.left = `${20 + Math.random() * 60}%`;
+        span.style.bottom = `${18 + Math.random() * 14}%`;
+        span.style.animationDelay = `${i * 0.08}s`;
+        layer.appendChild(span);
+        setTimeout(() => span.remove(), 1300);
+      }
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatBlanks(word, revealCount = 1) {
+      return word.split('').map((ch, idx) => (idx < revealCount ? ch.toUpperCase() : '_')).join(' ');
+    }
+
+    // =========================================================================
+    // 4. OPTIONAL FIREBASE REALTIME DB SYNC (HTTPS REST API)
+    // =========================================================================
+    function getFirebaseEndpoint() {
+      const base = (state.firebaseUrl || '').trim().replace(/\/+$/, '');
+      if (!base.startsWith('https://')) return null;
+      return `${base}/duodaily_room_${state.pin}.json`;
+    }
+
+    async function pushFirebaseState() {
+      if (state.syncMode !== 'firebase') return;
+      const url = getFirebaseEndpoint();
+      if (!url) return;
+      try {
+        state.presence[state.me] = Date.now();
+        const payload = {
+          updatedAt: Date.now(),
+          presence: state.presence,
+          topicId: state.topicId,
+          learned: state.learned,
+          streak: state.streak,
+          completedToday: state.completedToday,
+          challenge: {
+            stage: state.challenge.stage,
+            ready: state.challenge.ready,
+            scores: state.challenge.scores,
+            breakdown: state.challenge.breakdown,
+            g1Round: state.challenge.g1Round,
+            g1Matched: state.challenge.g1Matched,
+            g2Index: state.challenge.g2Index,
+            g2Answers: state.challenge.g2Answers,
+            g2HintsUsed: state.challenge.g2HintsUsed,
+            g2Passed: state.challenge.g2Passed,
+            g3Index: state.challenge.g3Index,
+            g3Submitted: state.challenge.g3Submitted
+          }
+        };
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        state.syncStatus = res.ok ? 'ok' : 'error';
+      } catch (e) {
+        state.syncStatus = 'error';
+      }
+    }
+
+    async function pullFirebaseState() {
+      if (state.syncMode !== 'firebase') return;
+      const url = getFirebaseEndpoint();
+      if (!url) return;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) {
+          state.syncStatus = 'error';
+          return;
+        }
+        const data = await res.json();
+        state.syncStatus = 'ok';
+        if (!data) return;
+        if (data.presence) {
+          state.presence = { ...data.presence, [state.me]: Date.now() };
+        }
+        if (data.learned) state.learned = data.learned;
+        if (typeof data.streak === 'number') state.streak = data.streak;
+        if (data.challenge) {
+          const prevStage = state.challenge.stage;
+          Object.assign(state.challenge, {
+            stage: data.challenge.stage || 'lobby',
+            ready: data.challenge.ready || { A: false, B: false },
+            scores: data.challenge.scores || { A: 0, B: 0 },
+            breakdown: data.challenge.breakdown || state.challenge.breakdown,
+            g1Round: data.challenge.g1Round ?? 0,
+            g1Matched: data.challenge.g1Matched || {},
+            g2Index: data.challenge.g2Index ?? 0,
+            g2Answers: data.challenge.g2Answers || {},
+            g2HintsUsed: data.challenge.g2HintsUsed || {},
+            g2Passed: data.challenge.g2Passed || {},
+            g3Index: data.challenge.g3Index ?? 0,
+            g3Submitted: data.challenge.g3Submitted || { A: null, B: null }
+          });
+          if (prevStage !== state.challenge.stage) {
+            if (state.challenge.stage === 'game1') setupGame1Round(state.challenge.g1Round);
+            if (state.challenge.stage === 'game3') startGame3Round(state.challenge.g3Index);
+          }
+        }
+        render();
+      } catch (e) {
+        state.syncStatus = 'error';
+      }
+    }
+
+    async function sendPresenceHeartbeat() {
+      if (state.syncMode !== 'firebase' || !state.authenticated) return;
+      const base = (state.firebaseUrl || '').trim().replace(/\/+$/, '');
+      if (!base.startsWith('https://')) return;
+      const now = Date.now();
+      state.presence[state.me] = now;
+      try {
+        await fetch(`${base}/duodaily_room_${state.pin}/presence/${state.me}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(now)
+        });
+      } catch (e) {}
+    }
+
+    function startSyncPolling() {
+      if (syncPollId) clearInterval(syncPollId);
+      if (state.syncMode === 'firebase' && getFirebaseEndpoint()) {
+        sendPresenceHeartbeat();
+        pullFirebaseState();
+        syncPollId = setInterval(() => {
+          sendPresenceHeartbeat();
+          pullFirebaseState();
+        }, 2500);
+      }
+    }
+
+    // =========================================================================
+    // 5. GAME FLOW LOGIC
+    // =========================================================================
+    function clearG3Timer() {
+      if (g3TimerId) {
+        clearInterval(g3TimerId);
+        g3TimerId = null;
+      }
+    }
+
+    function resetChallengeToLobby() {
+      clearG3Timer();
+      state.challenge = {
+        stage: 'lobby',
+        ready: { A: false, B: false },
+        botMode: state.syncMode === 'local',
+        scores: { A: 0, B: 0 },
+        breakdown: { g1: { A: 0, B: 0 }, g2: { A: 0, B: 0 }, g3: { A: 0, B: 0 } },
+        g1Round: 0,
+        g1SelectedWord: null,
+        g1SelectedDef: null,
+        g1Matched: {},
+        g1OrderWords: [],
+        g1OrderDefs: [],
+        g1WrongFlash: null,
+        g2Index: 0,
+        g2Answers: {},
+        g2Input: '',
+        g2HintsUsed: {},
+        g2Passed: {},
+        g2WrongShake: false,
+        g3Words: [],
+        g3Index: 0,
+        g3TimeLeft: 20,
+        g3RoundDone: false,
+        g3Inputs: { A: '', B: '' },
+        g3Submitted: { A: null, B: null },
+        g3BotTargetTime: 8,
+        g3WrongShake: { A: false, B: false }
+      };
+      pushFirebaseState();
+      render();
+    }
+
+    function startChallengeFlow() {
+      state.challenge.stage = 'game1';
+      state.challenge.g1Round = 0;
+      state.challenge.g1Matched = {};
+      setupGame1Round(0);
+      pushFirebaseState();
+      render();
+    }
+
+    function setupGame1Round(roundIdx) {
+      const topic = getTopic();
+      const slice = topic.words.slice(roundIdx * 5, roundIdx * 5 + 5);
+      state.challenge.g1Round = roundIdx;
+      state.challenge.g1OrderWords = shuffle(slice.map(w => w.id));
+      state.challenge.g1OrderDefs = shuffle(slice.map(w => w.id));
+      state.challenge.g1SelectedWord = null;
+      state.challenge.g1SelectedDef = null;
+    }
+
+    function handleG1Select(type, id) {
+      const ch = state.challenge;
+      if (ch.g1Matched[id]) return;
+
+      if (type === 'word') {
+        ch.g1SelectedWord = ch.g1SelectedWord === id ? null : id;
+      } else {
+        ch.g1SelectedDef = ch.g1SelectedDef === id ? null : id;
+      }
+
+      if (ch.g1SelectedWord && ch.g1SelectedDef) {
+        if (ch.g1SelectedWord === ch.g1SelectedDef) {
+          // Match!
+          const who = state.me;
+          ch.g1Matched[ch.g1SelectedWord] = who;
+          ch.scores[who] += 20;
+          ch.breakdown.g1[who] += 20;
+          const wObj = getTopic().words.find(w => w.id === ch.g1SelectedWord);
+          if (wObj) speakText(wObj.word, 1.0);
+          ch.g1SelectedWord = null;
+          ch.g1SelectedDef = null;
+          showToast(`${state.players[who].name} ghép đúng! +20 điểm`, 'success');
+
+          // Check if round finished (5 matched in current round)
+          const sliceIds = getTopic().words.slice(ch.g1Round * 5, ch.g1Round * 5 + 5).map(w => w.id);
+          const allDone = sliceIds.every(wid => ch.g1Matched[wid]);
+          if (allDone) {
+            if (ch.g1Round === 0) {
+              setTimeout(() => {
+                setupGame1Round(1);
+                pushFirebaseState();
+                render();
+                showToast('Sang lượt 2/2 (5 từ còn lại)!', 'info');
+              }, 600);
+            } else {
+              setTimeout(() => {
+                ch.stage = 'game2';
+                ch.g2Index = 0;
+                ch.g2Input = '';
+                pushFirebaseState();
+                render();
+                showToast('Hoàn thành Bài 1! Chuẩn bị nghe Bài 2 🎧', 'success');
+              }, 700);
+            }
+          }
+          pushFirebaseState();
+        } else {
+          // Wrong pair
+          ch.g1WrongFlash = { w: ch.g1SelectedWord, d: ch.g1SelectedDef };
+          render();
+          setTimeout(() => {
+            ch.g1WrongFlash = null;
+            ch.g1SelectedWord = null;
+            ch.g1SelectedDef = null;
+            render();
+          }, 450);
+          return;
+        }
+      }
+      render();
+    }
+
+    function handleG2Submit() {
+      const ch = state.challenge;
+      const script = getTopic().listeningScript;
+      const item = script[ch.g2Index];
+      if (!item) return;
+
+      const isMyTurn = item.blankOwner === state.me || ch.g2Passed[ch.g2Index];
+      if (!isMyTurn) {
+        showToast(`Ô này là lượt của ${state.players[item.blankOwner].name}!`, 'warn');
+        return;
+      }
+
+      const guess = (ch.g2Input || '').trim().toLowerCase();
+      if (!guess) return;
+
+      if (guess === item.answer.toLowerCase()) {
+        const who = state.me;
+        const hints = ch.g2HintsUsed[ch.g2Index] || 0;
+        const pts = Math.max(20, 40 - hints * 5);
+        ch.g2Answers[ch.g2Index] = { value: item.answer, correct: true, by: who };
+        ch.scores[who] += pts;
+        ch.breakdown.g2[who] += pts;
+        ch.g2Input = '';
+        showToast(`Chính xác "${item.answer}"! +${pts} điểm`, 'success');
+
+        if (ch.g2Index < script.length - 1) {
+          ch.g2Index += 1;
+          // In local mode, auto-switch perspective helper hint
+          const nextOwner = script[ch.g2Index].blankOwner;
+          if (state.syncMode === 'local' && nextOwner !== state.me) {
+            showToast(`Đến lượt ${state.players[nextOwner].name} — bấm đổi góc nhìn ở thanh trên!`, 'info');
+          }
+        } else {
+          setTimeout(() => {
+            startGame3();
+          }, 700);
+        }
+        pushFirebaseState();
+        render();
+      } else {
+        ch.g2WrongShake = true;
+        showToast('Chưa đúng rồi, nghe kỹ lại nhé!', 'error');
+        render();
+        setTimeout(() => {
+          ch.g2WrongShake = false;
+          render();
+        }, 380);
+      }
+    }
+
+    function startGame3() {
+      const ch = state.challenge;
+      ch.stage = 'game3';
+      // Pick 5 visual words
+      ch.g3Words = shuffle(getTopic().words).slice(0, 5);
+      ch.g3Index = 0;
+      startGame3Round(0);
+      pushFirebaseState();
+      render();
+    }
+
+    function startGame3Round(idx) {
+      clearG3Timer();
+      const ch = state.challenge;
+      ch.g3Index = idx;
+      ch.g3TimeLeft = 20;
+      ch.g3RoundDone = false;
+      ch.g3Inputs = { A: '', B: '' };
+      ch.g3Submitted = { A: null, B: null };
+      ch.g3BotTargetTime = 5 + Math.floor(Math.random() * 8); // 5..12s elapsed
+
+      g3TimerId = setInterval(() => {
+        if (state.challenge.stage !== 'game3' || state.challenge.g3RoundDone) {
+          clearG3Timer();
+          return;
+        }
+        state.challenge.g3TimeLeft = Math.max(0, +(state.challenge.g3TimeLeft - 0.5).toFixed(1));
+        const elapsed = 20 - state.challenge.g3TimeLeft;
+
+        // If local bot mode is on, simulate partner finishing
+        const partner = state.me === 'A' ? 'B' : 'A';
+        if (state.syncMode === 'local' && state.challenge.botMode && !state.challenge.g3Submitted[partner]) {
+          if (elapsed >= state.challenge.g3BotTargetTime) {
+            const pts = Math.max(40, Math.round(100 - elapsed * 3));
+            state.challenge.g3Submitted[partner] = { timeTaken: +elapsed.toFixed(1), points: pts, correct: true };
+            state.challenge.scores[partner] += pts;
+            state.challenge.breakdown.g3[partner] += pts;
+            showToast(`${state.players[partner].name} vừa gõ xong (${elapsed.toFixed(1)}s)!`, 'info');
+          }
+        }
+
+        // Check if both submitted or time out
+        if ((state.challenge.g3Submitted.A && state.challenge.g3Submitted.B) || state.challenge.g3TimeLeft <= 0) {
+          finishGame3Round();
+          return;
+        }
+        updateG3TimerUI();
+      }, 500);
+    }
+
+    function updateG3TimerUI() {
+      const ch = state.challenge;
+      const pct = (ch.g3TimeLeft / 20) * 100;
+      const currentPts = Math.max(40, Math.round(100 - (20 - ch.g3TimeLeft) * 3));
+      const bar = document.getElementById('g3-timer-bar');
+      const lbl = document.getElementById('g3-timer-label');
+      const ptsEl = document.getElementById('g3-live-points');
+      const partnerBadge = document.getElementById('g3-partner-status');
+      if (bar) bar.style.width = `${pct}%`;
+      if (lbl) lbl.textContent = `${Math.ceil(ch.g3TimeLeft)}s`;
+      if (ptsEl) ptsEl.textContent = `+${currentPts}đ`;
+      if (partnerBadge) {
+        const partner = state.me === 'A' ? 'B' : 'A';
+        if (ch.g3Submitted[partner]) {
+          partnerBadge.textContent = `${state.players[partner].name} đã xong (${ch.g3Submitted[partner].timeTaken}s • +${ch.g3Submitted[partner].points}đ)`;
+          partnerBadge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700';
+        }
+      }
+    }
+
+    function handleG3Submit(playerKey) {
+      const ch = state.challenge;
+      if (ch.g3RoundDone || ch.g3Submitted[playerKey]) return;
+      const currentWord = ch.g3Words[ch.g3Index];
+      if (!currentWord) return;
+
+      const guess = (ch.g3Inputs[playerKey] || '').trim().toLowerCase();
+      if (!guess) return;
+
+      if (guess === currentWord.word.toLowerCase()) {
+        const elapsed = +(20 - ch.g3TimeLeft).toFixed(1);
+        const pts = Math.max(40, Math.round(100 - elapsed * 3));
+        ch.g3Submitted[playerKey] = { timeTaken: elapsed, points: pts, correct: true };
+        ch.scores[playerKey] += pts;
+        ch.breakdown.g3[playerKey] += pts;
+        speakText(currentWord.word, 1.0);
+        showToast(`${state.players[playerKey].name} đúng sau ${elapsed}s! +${pts}đ`, 'success');
+        pushFirebaseState();
+
+        if (ch.g3Submitted.A && ch.g3Submitted.B) {
+          finishGame3Round();
+        } else {
+          render();
+        }
+      } else {
+        ch.g3WrongShake[playerKey] = true;
+        render();
+        setTimeout(() => {
+          ch.g3WrongShake[playerKey] = false;
+          render();
+        }, 350);
+      }
+    }
+
+    function finishGame3Round() {
+      clearG3Timer();
+      state.challenge.g3RoundDone = true;
+      pushFirebaseState();
+      render();
+    }
+
+    function nextGame3Round() {
+      const ch = state.challenge;
+      if (ch.g3Index < ch.g3Words.length - 1) {
+        startGame3Round(ch.g3Index + 1);
+        pushFirebaseState();
+        render();
+      } else {
+        ch.stage = 'result';
+        if (!state.completedToday) {
+          state.streak += 1;
+          state.completedToday = true;
+          persistState();
+        }
+        pushFirebaseState();
+        render();
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERING VIEWS
+    // =========================================================================
+    function render() {
+      const root = document.getElementById('app');
+      if (!root) return;
+
+      if (!state.authenticated) {
+        root.innerHTML = renderLoginScreen();
+      } else {
+        root.innerHTML = `
+          ${renderHeader()}
+          <main class="mt-4">
+            ${state.tab === 'study' ? renderStudyTab() : renderChallengeTab()}
+          </main>
+          ${state.showSettingsModal ? renderSettingsModal() : ''}
+        `;
+      }
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+      attachEvents();
+    }
+
+    function renderLoginScreen() {
+      const pA = state.players.A;
+      const pB = state.players.B;
+      return `
+        <div class="min-h-[88vh] flex items-center justify-center py-6">
+          <div class="w-full max-w-md bg-white/90 backdrop-blur-xl rounded-3xl shadow-xl border border-white p-6 sm:p-8">
+            <div class="text-center mb-6">
+              <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 to-indigo-500 text-white text-3xl shadow-lg mb-3">💑</div>
+              <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">DuoDaily</h1>
+              <p class="text-sm text-slate-500 mt-1">10 từ vựng đời sống mỗi ngày & Thử thách 2 người</p>
+            </div>
+
+            <div class="mb-5">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5">Bạn là ai hôm nay?</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" data-login-role="A" class="p-4 rounded-2xl border-2 text-center transition-all ${state.selectedRoleOnLogin === 'A' ? 'border-rose-500 bg-rose-50/80 shadow-md scale-[1.02]' : 'border-slate-200 hover:border-rose-200 bg-white'}">
+                  <div class="text-3xl mb-1">${pA.avatar}</div>
+                  <div class="font-bold text-slate-800">${escapeHtml(pA.name)}</div>
+                  <div class="text-[11px] font-medium text-rose-500 mt-0.5">Người chơi A</div>
+                </button>
+                <button type="button" data-login-role="B" class="p-4 rounded-2xl border-2 text-center transition-all ${state.selectedRoleOnLogin === 'B' ? 'border-indigo-500 bg-indigo-50/80 shadow-md scale-[1.02]' : 'border-slate-200 hover:border-indigo-200 bg-white'}">
+                  <div class="text-3xl mb-1">${pB.avatar}</div>
+                  <div class="font-bold text-slate-800">${escapeHtml(pB.name)}</div>
+                  <div class="text-[11px] font-medium text-indigo-500 mt-0.5">Người chơi B</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-5">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="login-pin" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Mã PIN cặp đôi</label>
+              </div>
+              <input id="login-pin" type="password" inputmode="numeric" maxlength="4" value="${escapeHtml(state.pinInput)}" placeholder="••••" class="w-full text-center tracking-[0.5em] text-xl font-bold py-3 px-4 rounded-2xl border border-slate-200 focus:border-rose-400 focus:ring-4 focus:ring-rose-100 outline-none transition" />
+              ${state.pinError ? `<p class="text-xs text-rose-600 font-medium mt-1.5 text-center">${escapeHtml(state.pinError)}</p>` : ''}
+            </div>
+
+            <button id="btn-login" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-indigo-500 hover:from-rose-600 hover:to-indigo-600 text-white font-bold shadow-lg shadow-rose-200 transition active:scale-[0.99]">
+              Vào không gian của hai đứa →
+            </button>
+
+            <p class="text-[11px] text-slate-400 text-center mt-4">
+              Kiểu 1 siêu gọn: Không cần email hay mật khẩu. Trình duyệt sẽ nhớ nhân vật của bạn.
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHeader() {
+      const meObj = state.players[state.me];
+      const partnerKey = state.me === 'A' ? 'B' : 'A';
+      const partnerObj = state.players[partnerKey];
+      const isA = state.me === 'A';
+      const onlineA = isPlayerOnline('A');
+      const onlineB = isPlayerOnline('B');
+      const bothOn = areBothOnline();
+
+      return `
+        <header class="bg-white/90 backdrop-blur-md rounded-3xl shadow-sm border border-white/80 p-3 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-gradient-to-br ${isA ? 'from-rose-500 to-pink-500' : 'from-indigo-500 to-violet-500'} text-white flex items-center justify-center text-xl shadow-sm">
+                ${meObj.avatar}
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-extrabold text-slate-900 text-sm sm:text-base">${escapeHtml(meObj.name)}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${isA ? 'bg-rose-100 text-rose-600' : 'bg-indigo-100 text-indigo-600'}">Người ${state.me}</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-500">
+                  <span class="inline-flex items-center gap-1 font-semibold text-amber-600">🔥 ${state.streak} ngày</span>
+                  <span>•</span>
+                  <span class="inline-flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full ${state.syncMode === 'firebase' ? (state.syncStatus === 'ok' ? 'bg-emerald-500' : 'bg-amber-400') : 'bg-sky-400'}"></span>
+                    ${state.syncMode === 'firebase' ? 'Online 2 máy' : 'Chế độ thử (1 máy)'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              ${state.syncMode === 'local' ? `
+                <button id="btn-toggle-partner-online" type="button" title="Bật/tắt giả lập nửa kia online khi thử trên 1 máy" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold border transition ${state.localPartnerOnline ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                  <span class="w-2 h-2 rounded-full ${state.localPartnerOnline ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
+                  <span>${escapeHtml(partnerObj.name)} ${state.localPartnerOnline ? 'Online' : 'Offline'}</span>
+                </button>
+              ` : ''}
+              <button id="btn-switch-role" type="button" title="Đổi góc nhìn sang ${escapeHtml(partnerObj.name)}" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold border transition ${isA ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}">
+                <span>⇄</span>
+                <span class="hidden sm:inline">${escapeHtml(partnerObj.name)}</span>
+              </button>
+              <button id="btn-open-settings" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" aria-label="Cài đặt">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Online Status Bar -->
+          <div class="mt-2.5 flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl bg-slate-50 border border-slate-100 text-[11px]">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1.5 font-semibold ${onlineA ? 'text-emerald-700' : 'text-slate-400'}">
+                <span class="w-2 h-2 rounded-full ${onlineA ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
+                ${escapeHtml(state.players.A.name)}: ${onlineA ? 'Online' : 'Offline'}
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-semibold ${onlineB ? 'text-emerald-700' : 'text-slate-400'}">
+                <span class="w-2 h-2 rounded-full ${onlineB ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
+                ${escapeHtml(state.players.B.name)}: ${onlineB ? 'Online' : 'Offline'}
+              </span>
+            </div>
+            <span class="font-bold ${bothOn ? 'text-emerald-600' : 'text-amber-600'}">
+              ${bothOn ? '✓ Cả 2 cùng online' : '🔒 Chờ đủ 2 người'}
+            </span>
+          </div>
+
+          <!-- Primary Tabs -->
+          <div class="grid grid-cols-2 gap-2 mt-2.5 bg-slate-100/90 p-1 rounded-2xl">
+            <button type="button" data-tab="study" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${state.tab === 'study' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}">
+              <span>📚</span> Từ vựng hôm nay (10)
+            </button>
+            <button type="button" data-tab="challenge" ${bothOn ? '' : 'disabled'} class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${!bothOn ? 'bg-slate-200/70 text-slate-400 cursor-not-allowed' : (state.tab === 'challenge' ? 'bg-gradient-to-r from-rose-500 to-indigo-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800')}">
+              <span>${bothOn ? '⚡' : '🔒'}</span> Thử thách hôm nay
+            </button>
+          </div>
+        </header>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 1: STUDY 10 WORDS
+    // -------------------------------------------------------------------------
+    function renderStudyTab() {
+      const topic = getTopic();
+      const learnedA = topic.words.filter(w => state.learned.A?.[w.id]).length;
+      const learnedB = topic.words.filter(w => state.learned.B?.[w.id]).length;
+      const word = topic.words[state.cardIndex] || topic.words[0];
+      const isLearnedByMe = !!state.learned[state.me]?.[word.id];
+
+      return `
+        <div class="space-y-4">
+          <!-- Topic Selector -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${TOPICS.map(t => `
+              <button type="button" data-topic="${t.id}" class="shrink-0 px-3.5 py-2 rounded-2xl border text-left transition flex items-center gap-2 ${t.id === state.topicId ? 'bg-white border-rose-300 shadow-sm ring-2 ring-rose-100' : 'bg-white/60 border-white hover:bg-white'}">
+                <span class="text-xl">${t.emoji}</span>
+                <div>
+                  <div class="text-xs font-bold text-slate-800">${escapeHtml(t.title)}</div>
+                  <div class="text-[10px] text-slate-400">${escapeHtml(t.subtitle)}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Progress Card for Both Partners -->
+          <div class="bg-white/90 rounded-3xl p-4 shadow-sm border border-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex-1 space-y-2">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-rose-600">${state.players.A.avatar} ${escapeHtml(state.players.A.name)} đã học</span>
+                <span class="text-slate-700">${learnedA}/10 từ</span>
+              </div>
+              <div class="h-2 bg-rose-100 rounded-full overflow-hidden">
+                <div class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width: ${learnedA * 10}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-xs font-semibold pt-1">
+                <span class="text-indigo-600">${state.players.B.avatar} ${escapeHtml(state.players.B.name)} đã học</span>
+                <span class="text-slate-700">${learnedB}/10 từ</span>
+              </div>
+              <div class="h-2 bg-indigo-100 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: ${learnedB * 10}%"></div>
+              </div>
+            </div>
+
+            <div class="flex sm:flex-col gap-2 shrink-0">
+              <button type="button" id="btn-toggle-study-mode" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
+                ${state.studyMode === 'flashcard' ? '📋 Xem danh sách 10 từ' : '🃏 Chế độ Flashcard'}
+              </button>
+              <button type="button" id="btn-goto-challenge" ${areBothOnline() ? '' : 'disabled'} class="flex-1 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition ${areBothOnline() ? 'bg-gradient-to-r from-rose-500 to-indigo-500 text-white hover:opacity-95' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                ${areBothOnline() ? '⚡ Vào Thử thách →' : '🔒 Chờ cả 2 online'}
+              </button>
+            </div>
+          </div>
+
+          ${state.studyMode === 'flashcard' ? `
+            <!-- Flashcard View -->
+            <div class="card-flip">
+              <div id="flashcard-inner" class="card-inner relative w-full min-h-[300px] sm:min-h-[320px] cursor-pointer ${state.cardFlipped ? 'flipped' : ''}">
+                <!-- Front -->
+                <div class="card-face absolute inset-0 bg-white rounded-3xl shadow-md border border-white p-6 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Từ ${state.cardIndex + 1} / 10</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${isLearnedByMe ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-50 text-amber-600'}">
+                      ${isLearnedByMe ? '✓ Đã thuộc' : 'Chưa thuộc'}
+                    </span>
+                  </div>
+
+                  <div class="text-center my-3">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br ${word.bg} text-5xl mb-3 shadow-inner">
+                      ${word.icon}
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(word.word)}</h2>
+                    <p class="text-sm text-slate-400 mt-1">${escapeHtml(word.phonetic)} • <span class="italic">(${escapeHtml(word.pos)})</span></p>
+                  </div>
+
+                  <div class="flex items-center justify-center gap-2">
+                    <button type="button" data-speak="${escapeHtml(word.word)}" data-rate="1" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold inline-flex items-center gap-1.5 transition">
+                      🔊 Nghe phát âm
+                    </button>
+                    <button type="button" data-speak="${escapeHtml(word.word)}" data-rate="0.7" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">
+                      🐢 Chậm
+                    </button>
+                    <span class="text-xs text-slate-400 ml-2 hidden sm:inline">Chạm thẻ để lật nghĩa</span>
+                  </div>
+                </div>
+
+                <!-- Back -->
+                <div class="card-face card-back absolute inset-0 bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl shadow-md p-6 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/15">${escapeHtml(word.word)} (${escapeHtml(word.pos)})</span>
+                    <button type="button" data-speak="${escapeHtml(word.example)}" data-rate="0.95" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">
+                      🔊 Nghe câu ví dụ
+                    </button>
+                  </div>
+
+                  <div class="space-y-3 my-2">
+                    <div>
+                      <div class="text-[11px] uppercase tracking-wider text-rose-300 font-semibold">Nghĩa tiếng Việt</div>
+                      <div class="text-xl sm:text-2xl font-bold mt-0.5">${escapeHtml(word.vi)}</div>
+                    </div>
+                    <div class="bg-white/10 rounded-2xl p-3">
+                      <div class="text-[11px] uppercase tracking-wider text-indigo-200 font-semibold">Định nghĩa tiếng Anh (dùng cho Bài 1)</div>
+                      <div class="text-sm text-white/95 mt-0.5">${escapeHtml(word.enDef)}</div>
+                    </div>
+                    <div class="text-sm text-indigo-100 italic">“${escapeHtml(word.example)}”</div>
+                  </div>
+
+                  <div class="text-xs text-white/50 text-center">Chạm lại để quay mặt trước</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flashcard Controls -->
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" id="btn-prev-card" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-bold text-sm text-slate-700 transition">← Trước</button>
+              <button type="button" id="btn-mark-learned" class="flex-1 py-3 rounded-2xl font-bold text-sm transition shadow-sm ${isLearnedByMe ? 'bg-emerald-500 hover:bg-emerald-600 text-white' : 'bg-white border-2 border-emerald-400 text-emerald-700 hover:bg-emerald-50'}">
+                ${isLearnedByMe ? '✓ Đã thuộc từ này' : 'Đánh dấu đã thuộc'}
+              </button>
+              <button type="button" id="btn-next-card" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-bold text-sm text-slate-700 transition">Tiếp →</button>
+            </div>
+          ` : `
+            <!-- List View of all 10 words -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${topic.words.map((w, idx) => {
+                const doneMe = !!state.learned[state.me]?.[w.id];
+                return `
+                  <div class="bg-white rounded-2xl p-3.5 border border-white shadow-sm flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0">
+                      <div class="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br ${w.bg} flex items-center justify-center text-2xl">${w.icon}</div>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                          <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(w.word)}</span>
+                          <span class="text-[11px] text-slate-400">(${escapeHtml(w.pos)})</span>
+                        </div>
+                        <div class="text-xs font-semibold text-rose-600">${escapeHtml(w.vi)}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(w.enDef)}</div>
+                      </div>
+                    </div>
+                    <div class="flex flex-col gap-1.5 shrink-0">
+                      <button type="button" data-speak="${escapeHtml(w.word)}" data-rate="1" class="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs">🔊</button>
+                      <button type="button" data-toggle-word="${w.id}" class="p-2 rounded-xl text-xs font-bold transition ${doneMe ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600'}">✓</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 2: 2-PLAYER CHALLENGE (LOBBY + GAME 1 + GAME 2 + GAME 3 + RESULT)
+    // -------------------------------------------------------------------------
+    function renderChallengeTab() {
+      const ch = state.challenge;
+      if (ch.stage === 'lobby') return renderLobby();
+      if (ch.stage === 'game1') return renderGame1();
+      if (ch.stage === 'game2') return renderGame2();
+      if (ch.stage === 'game3') return renderGame3();
+      return renderResult();
+    }
+
+    function renderChallengeScoreBar(stepNum, stepTitle) {
+      const ch = state.challenge;
+      return `
+        <div class="bg-white/95 rounded-2xl p-3 shadow-sm border border-white flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-xs font-bold">Bài ${stepNum}/3</span>
+            <span class="font-bold text-sm text-slate-800">${escapeHtml(stepTitle)}</span>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-600 border border-rose-100">${state.players.A.avatar} ${escapeHtml(state.players.A.name)}: ${ch.scores.A}đ</span>
+            <span class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">${state.players.B.avatar} ${escapeHtml(state.players.B.name)}: ${ch.scores.B}đ</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLobby() {
+      const topic = getTopic();
+      const ch = state.challenge;
+      const bothReady = ch.ready.A && ch.ready.B;
+
+      return `
+        <div class="bg-white/95 rounded-3xl p-5 sm:p-6 shadow-md border border-white space-y-5">
+          <div class="text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-600 text-xs font-bold mb-2">Chủ đề: ${topic.emoji} ${escapeHtml(topic.title)}</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Thử thách hôm nay</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Hoàn thành 3 vòng cùng nhau để cộng +1 vào chuỗi ngày học</p>
+          </div>
+
+          <!-- 3-Stage Preview -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-100">
+              <div class="text-xs font-bold text-rose-600">Bài 1 • Ghép đôi</div>
+              <div class="text-sm font-bold text-slate-800 mt-0.5">Ghép nghĩa tiếng Anh</div>
+              <div class="text-[11px] text-slate-500 mt-1">Bảng chung 2 lượt (10 từ), ai ghép đúng ăn +20đ.</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+              <div class="text-xs font-bold text-indigo-600">Bài 2 • Listening</div>
+              <div class="text-sm font-bold text-slate-800 mt-0.5">Nghe điền từ luân phiên</div>
+              <div class="text-[11px] text-slate-500 mt-1">Mỗi người điền đúng ô của mình, người kia bị khóa ô.</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100">
+              <div class="text-xs font-bold text-amber-600">Bài 3 • Đua tốc độ</div>
+              <div class="text-sm font-bold text-slate-800 mt-0.5">Nhìn hình gõ từ</div>
+              <div class="text-[11px] text-slate-500 mt-1">Cùng gõ 1 lúc, nhanh ăn tới 100đ, chậm trừ dần theo giây.</div>
+            </div>
+          </div>
+
+          <!-- Player Ready Cards -->
+          <div class="grid grid-cols-2 gap-3">
+            ${['A', 'B'].map(k => {
+              const p = state.players[k];
+              const isReady = ch.ready[k];
+              const isMe = state.me === k;
+              return `
+                <div class="p-4 rounded-2xl border-2 text-center transition ${isReady ? 'border-emerald-400 bg-emerald-50/60' : 'border-slate-200 bg-slate-50/60'}">
+                  <div class="text-3xl mb-1">${p.avatar}</div>
+                  <div class="font-bold text-slate-800">${escapeHtml(p.name)} ${isMe ? '<span class="text-[10px] text-slate-400">(Bạn)</span>' : ''}</div>
+                  <div class="text-xs font-semibold mt-1.5 ${isReady ? 'text-emerald-600' : 'text-slate-400'}">
+                    ${isReady ? '✓ Đã sẵn sàng' : 'Đang chờ bấm sẵn sàng...'}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${state.syncMode === 'local' ? `
+            <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="text-xs text-sky-800">
+                <b>Đang ở Chế độ thử trên 1 máy:</b> Ở Bài 3, bạn muốn tự gõ cả 2 ô hay để Bot giả lập nửa kia?
+              </div>
+              <button type="button" id="btn-toggle-bot" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${ch.botMode ? 'bg-sky-600 text-white' : 'bg-white border border-sky-300 text-sky-700'}">
+                ${ch.botMode ? '🤖 Bot giả lập nửa kia: BẬT' : '👥 Tự gõ cả 2 ô A & B'}
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button type="button" id="btn-ready-me" class="flex-1 py-3.5 rounded-2xl font-bold text-sm transition ${ch.ready[state.me] ? 'bg-emerald-500 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'}">
+              ${ch.ready[state.me] ? '✓ Bạn đã sẵn sàng (Hủy)' : '✋ Tôi đã sẵn sàng!'}
+            </button>
+            ${state.syncMode === 'local' ? `
+              <button type="button" id="btn-start-demo-now" ${areBothOnline() ? '' : 'disabled'} class="flex-1 py-3.5 rounded-2xl font-bold text-sm transition ${areBothOnline() ? 'bg-gradient-to-r from-rose-500 to-indigo-500 hover:opacity-95 text-white shadow-md' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                ${areBothOnline() ? '⚡ Bắt đầu Thử thách!' : '🔒 Chờ cả 2 online...'}
+              </button>
+            ` : `
+              <button type="button" id="btn-start-online" ${(bothReady && areBothOnline()) ? '' : 'disabled'} class="flex-1 py-3.5 rounded-2xl font-bold text-sm transition ${(bothReady && areBothOnline()) ? 'bg-gradient-to-r from-rose-500 to-indigo-500 text-white shadow-md' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                ${(bothReady && areBothOnline()) ? '⚡ Bắt đầu ngay!' : 'Chờ cả 2 online & sẵn sàng...'}
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- GAME 1: ENGLISH DEFINITION MATCHING ---
+    function renderGame1() {
+      const topic = getTopic();
+      const ch = state.challenge;
+      const wordsMap = Object.fromEntries(topic.words.map(w => [w.id, w]));
+
+      return `
+        <div>
+          ${renderChallengeScoreBar(1, `Ghép nghĩa tiếng Anh (Lượt ${ch.g1Round + 1}/2)`)}
+          <div class="bg-white/95 rounded-3xl p-4 sm:p-5 shadow-md border border-white">
+            <p class="text-xs text-slate-500 mb-4 text-center">
+              Chọn 1 từ tiếng Anh ở cột trái rồi ghép với định nghĩa tiếng Anh đúng ở cột phải.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Words Column -->
+              <div class="space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">Từ vựng</div>
+                ${ch.g1OrderWords.map(id => {
+                  const w = wordsMap[id];
+                  const owner = ch.g1Matched[id];
+                  const isSel = ch.g1SelectedWord === id;
+                  const isWrong = ch.g1WrongFlash?.w === id;
+                  let cls = 'bg-slate-50 border-slate-200 hover:border-rose-300 text-slate-800';
+                  if (owner === 'A') cls = 'bg-rose-50 border-rose-300 text-rose-700 opacity-75';
+                  else if (owner === 'B') cls = 'bg-indigo-50 border-indigo-300 text-indigo-700 opacity-75';
+                  else if (isWrong) cls = 'bg-red-100 border-red-400 text-red-700 shake';
+                  else if (isSel) cls = 'bg-slate-900 border-slate-900 text-white shadow-md scale-[1.01]';
+
+                  return `
+                    <button type="button" data-g1-word="${id}" ${owner ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border-2 text-left font-bold text-sm flex items-center justify-between transition ${cls}">
+                      <span>${escapeHtml(w.word)} <span class="text-xs font-normal opacity-70">(${escapeHtml(w.pos)})</span></span>
+                      ${owner ? `<span class="text-xs">${state.players[owner].avatar} ✓</span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Definitions Column -->
+              <div class="space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">Nghĩa tiếng Anh</div>
+                ${ch.g1OrderDefs.map(id => {
+                  const w = wordsMap[id];
+                  const owner = ch.g1Matched[id];
+                  const isSel = ch.g1SelectedDef === id;
+                  const isWrong = ch.g1WrongFlash?.d === id;
+                  let cls = 'bg-white border-slate-200 hover:border-indigo-300 text-slate-700';
+                  if (owner === 'A') cls = 'bg-rose-50 border-rose-300 text-rose-700 opacity-75';
+                  else if (owner === 'B') cls = 'bg-indigo-50 border-indigo-300 text-indigo-700 opacity-75';
+                  else if (isWrong) cls = 'bg-red-100 border-red-400 text-red-700 shake';
+                  else if (isSel) cls = 'bg-indigo-600 border-indigo-600 text-white shadow-md scale-[1.01]';
+
+                  return `
+                    <button type="button" data-g1-def="${id}" ${owner ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border-2 text-left text-xs sm:text-sm font-medium leading-snug transition ${cls}">
+                      ${escapeHtml(w.enDef)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- GAME 2: TURN-BASED LISTENING FILL-IN-THE-BLANK ---
+    function renderGame2() {
+      const topic = getTopic();
+      const ch = state.challenge;
+      const script = topic.listeningScript;
+      const current = script[ch.g2Index];
+      const ownerKey = current.blankOwner;
+      const ownerObj = state.players[ownerKey];
+      const isMyTurn = ownerKey === state.me || !!ch.g2Passed[ch.g2Index];
+      const hints = ch.g2HintsUsed[ch.g2Index] || 0;
+      const fullSpoken = current.sentence.replace('___', current.answer);
+
+      return `
+        <div>
+          ${renderChallengeScoreBar(2, `Nghe điền từ luân phiên (${ch.g2Index + 1}/${script.length})`)}
+          <div class="bg-white/95 rounded-3xl p-4 sm:p-5 shadow-md border border-white space-y-4">
+            <!-- Completed & Upcoming Transcript -->
+            <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+              ${script.map((line, idx) => {
+                const ans = ch.g2Answers[idx];
+                const isCurrent = idx === ch.g2Index;
+                const p = state.players[line.blankOwner];
+                const isLineA = line.blankOwner === 'A';
+                const renderedSentence = ans
+                  ? escapeHtml(line.sentence).replace('___', `<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold">${escapeHtml(ans.value)}</span>`)
+                  : escapeHtml(line.sentence).replace('___', `<span class="px-2.5 py-0.5 rounded-lg font-bold border border-dashed ${isLineA ? 'bg-rose-50 border-rose-300 text-rose-600' : 'bg-indigo-50 border-indigo-300 text-indigo-600'}">Ô của ${escapeHtml(p.name)}</span>`);
+
+                return `
+                  <div class="p-3 rounded-2xl text-xs sm:text-sm border transition ${isCurrent ? (isLineA ? 'bg-rose-50/70 border-rose-300 shadow-sm' : 'bg-indigo-50/70 border-indigo-300 shadow-sm') : (ans ? 'bg-slate-50 border-slate-100 text-slate-600' : 'bg-white border-slate-100 opacity-50')}">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-bold text-[11px] ${isLineA ? 'text-rose-600' : 'text-indigo-600'}">${p.avatar} Câu ${idx + 1} • Lượt ${escapeHtml(p.name)}</span>
+                      ${ans ? `<span class="text-[11px] text-emerald-600 font-bold">✓ Xong</span>` : (isCurrent ? `<span class="text-[11px] font-bold text-amber-600">● Đang làm</span>` : '')}
+                    </div>
+                    <p class="leading-relaxed">${renderedSentence}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Active Audio Controls -->
+            <div class="p-4 rounded-2xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-xs text-slate-400">Nghe đoạn hội thoại câu ${ch.g2Index + 1}</div>
+                <div class="text-sm font-bold mt-0.5">
+                  Lượt điền của: <span class="${ownerKey === 'A' ? 'text-rose-300' : 'text-indigo-300'}">${ownerObj.avatar} ${escapeHtml(ownerObj.name)}</span>
+                  ${ch.g2Passed[ch.g2Index] ? '<span class="ml-1 text-xs text-amber-300">(Đã bật Cầu cứu!)</span>' : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-speak="${escapeHtml(fullSpoken)}" data-rate="1" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition">
+                  🔊 Nghe (1.0x)
+                </button>
+                <button type="button" data-speak="${escapeHtml(fullSpoken)}" data-rate="0.75" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+                  🐢 0.75x
+                </button>
+              </div>
+            </div>
+
+            <!-- Input Area (Locked if not your turn!) -->
+            ${isMyTurn ? `
+              <div class="space-y-2.5">
+                ${hints > 0 ? `
+                  <div class="text-xs font-mono font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-xl inline-block">
+                    Gợi ý: ${escapeHtml(formatBlanks(current.answer, hints))} (${current.answer.length} chữ cái)
+                  </div>
+                ` : ''}
+                <form id="g2-form" class="flex gap-2">
+                  <input id="g2-input" type="text" autocomplete="off" value="${escapeHtml(ch.g2Input)}" placeholder="Gõ từ bạn nghe được..." class="flex-1 px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 outline-none text-sm font-bold ${ch.g2WrongShake ? 'shake border-rose-400' : ''}" />
+                  <button type="submit" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-indigo-500 text-white font-bold text-sm shadow-sm hover:opacity-95 transition">
+                    Gửi
+                  </button>
+                </form>
+                <div class="flex items-center justify-between">
+                  <button type="button" id="btn-g2-hint" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 transition">
+                    💡 Tự mở gợi ý chữ cái (-5đ)
+                  </button>
+                  ${!ch.g2Passed[ch.g2Index] ? `
+                    <button type="button" id="btn-g2-pass" class="text-xs font-semibold text-rose-500 hover:text-rose-700 transition">
+                      🆘 Bí quá, cầu cứu nửa kia điền hộ!
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            ` : `
+              <div class="p-4 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 text-center space-y-3">
+                <div class="text-sm font-bold text-slate-700">
+                  🔒 Ô này là của ${escapeHtml(ownerObj.name)} — bạn không thể điền hộ!
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <button type="button" id="btn-g2-partner-hint" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-xs font-bold text-indigo-600 shadow-sm transition">
+                    💡 Gửi gợi ý chữ cái cho ${escapeHtml(ownerObj.name)}
+                  </button>
+                  <button type="button" data-cheer="🔥" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-amber-50 text-xs font-bold transition">🔥 Cổ vũ</button>
+                  <button type="button" data-cheer="💖" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-rose-50 text-xs font-bold transition">💖 Tiếp sức</button>
+                  ${state.syncMode === 'local' ? `
+                    <button type="button" id="btn-g2-quick-switch" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold transition">
+                      ⇄ Đổi sang ${escapeHtml(ownerObj.name)} để điền ô này
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- GAME 3: IMAGE SPEED TYPING RACE ---
+    function renderGame3() {
+      const ch = state.challenge;
+      const word = ch.g3Words[ch.g3Index];
+      const partnerKey = state.me === 'A' ? 'B' : 'A';
+      const pct = (ch.g3TimeLeft / 20) * 100;
+      const currentPts = Math.max(40, Math.round(100 - (20 - ch.g3TimeLeft) * 3));
+      const splitInputs = state.syncMode === 'local' && !ch.botMode;
+
+      return `
+        <div>
+          ${renderChallengeScoreBar(3, `Nhìn hình gõ từ tốc độ (${ch.g3Index + 1}/${ch.g3Words.length})`)}
+          <div class="bg-white/95 rounded-3xl p-5 shadow-md border border-white space-y-4">
+            <!-- Timer & Live Points -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-slate-500">⏱️ Thời gian còn lại: <span id="g3-timer-label" class="text-slate-900">${Math.ceil(ch.g3TimeLeft)}s</span></span>
+                <span class="text-amber-600">Điểm hiện tại: <span id="g3-live-points" class="text-base font-extrabold">+${currentPts}đ</span> <span class="text-[10px] font-normal text-slate-400">(sàn 40đ)</span></span>
+              </div>
+              <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="g3-timer-bar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            <!-- Visual Prompt Card -->
+            <div class="rounded-3xl bg-gradient-to-br ${word.bg} p-6 text-center border border-white shadow-inner">
+              <div class="text-7xl mb-3 select-none">${word.icon}</div>
+              <div class="text-sm font-bold text-slate-700">${escapeHtml(word.sceneLabel)}</div>
+              <div class="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 text-slate-800 font-mono text-sm font-extrabold tracking-widest shadow-sm">
+                ${escapeHtml(formatBlanks(word.word, 1))}
+                <span class="font-sans text-xs font-semibold text-slate-400 tracking-normal">(${escapeHtml(word.pos)})</span>
+              </div>
+            </div>
+
+            <!-- Partner Live Status -->
+            ${!splitInputs ? `
+              <div class="flex items-center justify-between px-1">
+                <span class="text-xs text-slate-500">Trạng thái nửa kia:</span>
+                <span id="g3-partner-status" class="text-xs font-semibold px-3 py-1 rounded-full ${ch.g3Submitted[partnerKey] ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                  ${ch.g3Submitted[partnerKey]
+                    ? `${escapeHtml(state.players[partnerKey].name)} đã xong (${ch.g3Submitted[partnerKey].timeTaken}s • +${ch.g3Submitted[partnerKey].points}đ)`
+                    : `${escapeHtml(state.players[partnerKey].name)} đang gõ...`}
+                </span>
+              </div>
+            ` : ''}
+
+            <!-- Inputs -->
+            ${!ch.g3RoundDone ? (
+              splitInputs ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${['A', 'B'].map(k => {
+                    const p = state.players[k];
+                    const sub = ch.g3Submitted[k];
+                    return `
+                      <form data-g3-form="${k}" class="p-3 rounded-2xl border-2 ${k === 'A' ? 'border-rose-200 bg-rose-50/40' : 'border-indigo-200 bg-indigo-50/40'} space-y-2">
+                        <div class="text-xs font-bold ${k === 'A' ? 'text-rose-600' : 'text-indigo-600'}">${p.avatar} ${escapeHtml(p.name)}</div>
+                        ${sub ? `
+                          <div class="py-2.5 text-center text-xs font-bold text-emerald-700 bg-emerald-100 rounded-xl">✓ Xong sau ${sub.timeTaken}s (+${sub.points}đ)</div>
+                        ` : `
+                          <div class="flex gap-1.5">
+                            <input data-g3-input="${k}" type="text" autocomplete="off" value="${escapeHtml(ch.g3Inputs[k])}" placeholder="Gõ từ tiếng Anh..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold outline-none ${ch.g3WrongShake[k] ? 'shake border-rose-400' : ''}" />
+                            <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Gửi</button>
+                          </div>
+                        `}
+                      </form>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `
+                ${ch.g3Submitted[state.me] ? `
+                  <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+                    <div class="font-extrabold text-emerald-700">✓ Bạn đã gõ đúng sau ${ch.g3Submitted[state.me].timeTaken}s (+${ch.g3Submitted[state.me].points} điểm)!</div>
+                    <div class="text-xs text-emerald-600 mt-1">Đang chờ ${escapeHtml(state.players[partnerKey].name)} hoàn thành vòng này...</div>
+                  </div>
+                ` : `
+                  <form data-g3-form="${state.me}" class="flex gap-2">
+                    <input data-g3-input="${state.me}" type="text" autocomplete="off" autofocus value="${escapeHtml(ch.g3Inputs[state.me])}" placeholder="Gõ nhanh từ tiếng Anh..." class="flex-1 px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-rose-400 outline-none text-base font-bold ${ch.g3WrongShake[state.me] ? 'shake border-rose-500' : ''}" />
+                    <button type="submit" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-indigo-500 text-white font-bold text-sm shadow-md">Gửi ⚡</button>
+                  </form>
+                `}
+              `
+            ) : `
+              <!-- Round Recap -->
+              <div class="p-4 rounded-2xl bg-slate-900 text-white text-center space-y-3">
+                <div class="text-xs text-slate-400">Đáp án vòng này</div>
+                <div class="text-2xl font-extrabold text-amber-300">${escapeHtml(word.word)} <span class="text-sm font-normal text-slate-300">— ${escapeHtml(word.vi)}</span></div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  ${['A', 'B'].map(k => {
+                    const sub = ch.g3Submitted[k];
+                    return `
+                      <div class="p-2.5 rounded-xl bg-white/10">
+                        <div class="font-bold">${state.players[k].avatar} ${escapeHtml(state.players[k].name)}</div>
+                        <div class="mt-0.5 ${sub ? 'text-emerald-300' : 'text-rose-300'}">
+                          ${sub ? `${sub.timeTaken}s • +${sub.points}đ` : 'Hết giờ (0đ)'}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <button type="button" id="btn-g3-next" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 to-indigo-500 font-bold text-sm text-white hover:opacity-95 transition">
+                  ${ch.g3Index < ch.g3Words.length - 1 ? 'Từ tiếp theo →' : 'Xem kết quả tổng kết 🏆'}
+                </button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- RESULT SCREEN ---
+    function renderResult() {
+      const ch = state.challenge;
+      const total = ch.scores.A + ch.scores.B;
+      const winner = ch.scores.A > ch.scores.B ? 'A' : (ch.scores.B > ch.scores.A ? 'B' : 'tie');
+      const g3Winner = ch.breakdown.g3.A > ch.breakdown.g3.B ? state.players.A.name : (ch.breakdown.g3.B > ch.breakdown.g3.A ? state.players.B.name : 'Cả hai ngang tài');
+
+      return `
+        <div class="bg-white/95 rounded-3xl p-6 shadow-md border border-white text-center space-y-5">
+          <div>
+            <div class="text-5xl mb-2">🏆</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Hoàn thành Thử thách hôm nay!</h2>
+            <p class="text-sm text-slate-500 mt-1">Chuỗi ngày chung đã tăng lên <b class="text-amber-600">🔥 ${state.streak} ngày</b></p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-rose-500 to-indigo-500 text-white shadow-md">
+            <div class="text-xs uppercase tracking-wider opacity-85 font-semibold">Tổng điểm chung của hai đứa</div>
+            <div class="text-4xl font-extrabold mt-1">${total} điểm</div>
+            <div class="text-xs mt-1.5 opacity-95">
+              ⚡ Tay gõ thần tốc Bài 3: <b>${escapeHtml(g3Winner)}</b>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-left">
+            ${['A', 'B'].map(k => {
+              const p = state.players[k];
+              const isWin = winner === k;
+              return `
+                <div class="p-4 rounded-2xl border-2 ${isWin ? 'border-amber-400 bg-amber-50/50' : 'border-slate-100 bg-slate-50'}">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-slate-800">${p.avatar} ${escapeHtml(p.name)}</span>
+                    ${isWin ? '<span class="text-xs font-bold text-amber-600">👑 Top 1</span>' : ''}
+                  </div>
+                  <div class="text-2xl font-extrabold mt-1 ${k === 'A' ? 'text-rose-600' : 'text-indigo-600'}">${ch.scores[k]}đ</div>
+                  <div class="mt-2 space-y-1 text-[11px] text-slate-500">
+                    <div>Bài 1 (Ghép nghĩa): <b>${ch.breakdown.g1[k]}đ</b></div>
+                    <div>Bài 2 (Nghe điền): <b>${ch.breakdown.g2[k]}đ</b></div>
+                    <div>Bài 3 (Nhìn hình): <b>${ch.breakdown.g3[k]}đ</b></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button type="button" id="btn-replay-challenge" class="flex-1 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+              🔄 Chơi lại thử thách
+            </button>
+            <button type="button" id="btn-back-study" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+              📚 Về mục Từ vựng
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SETTINGS MODAL (NAMES, PIN, FIREBASE 2-DEVICE SYNC)
+    // -------------------------------------------------------------------------
+    function renderSettingsModal() {
+      return `
+        <div id="settings-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-slate-900">Cài đặt cặp đôi & Kết nối</h3>
+              <button type="button" id="btn-close-settings" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-bold text-rose-600">Tên Người A</label>
+                <input id="set-name-a" type="text" value="${escapeHtml(state.players.A.name)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-indigo-600">Tên Người B</label>
+                <input id="set-name-b" type="text" value="${escapeHtml(state.players.B.name)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs font-bold text-slate-600">Mã PIN cặp đôi (4 số)</label>
+              <input id="set-pin" type="text" inputmode="numeric" maxlength="4" value="${escapeHtml(state.pin)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold tracking-widest" />
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-2.5">
+              <label class="text-xs font-bold text-slate-700 block">Chế độ đồng bộ 2 người</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-set-sync="local" class="py-2 px-3 rounded-xl text-xs font-bold border-2 transition ${state.syncMode === 'local' ? 'border-sky-500 bg-sky-50 text-sky-700' : 'border-slate-200 text-slate-500'}">
+                  📱 Thử trên 1 máy
+                </button>
+                <button type="button" data-set-sync="firebase" class="py-2 px-3 rounded-xl text-xs font-bold border-2 transition ${state.syncMode === 'firebase' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-slate-200 text-slate-500'}">
+                  🌐 Online 2 máy (Firebase)
+                </button>
+              </div>
+
+              ${state.syncMode === 'firebase' ? `
+                <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                  <label class="text-[11px] font-bold text-emerald-800 block">Firebase Realtime Database URL</label>
+                  <input id="set-firebase-url" type="url" value="${escapeHtml(state.firebaseUrl)}" placeholder="https://your-app-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-mono" />
+                  <p class="text-[11px] text-emerald-700 leading-relaxed">
+                    Cách tạo (miễn phí 3 phút): Vào Firebase Console → Tạo Project → Realtime Database (chọn chế độ Test mode) → Copy đường link <code>https://...firebasedatabase.app</code> dán vào đây. Cả 2 máy dùng chung link + cùng mã PIN sẽ tự đồng bộ!
+                  </p>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <button type="button" id="btn-logout" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">Đổi nhân vật</button>
+              <button type="button" id="btn-save-settings" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-indigo-500 text-white text-sm font-bold shadow-sm">Lưu thay đổi</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. EVENT BINDINGS
+    // =========================================================================
+    function attachEvents() {
+      // Login screen
+      document.querySelectorAll('[data-login-role]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedRoleOnLogin = btn.dataset.loginRole;
+          render();
+        });
+      });
+
+      const loginPinEl = document.getElementById('login-pin');
+      if (loginPinEl) {
+        loginPinEl.addEventListener('input', e => {
+          state.pinInput = e.target.value.replace(/\D/g, '').slice(0, 4);
+          state.pinError = '';
+        });
+        loginPinEl.addEventListener('keydown', e => {
+          if (e.key === 'Enter') document.getElementById('btn-login')?.click();
+        });
+      }
+
+      document.getElementById('btn-login')?.addEventListener('click', () => {
+        const entered = (document.getElementById('login-pin')?.value || '').trim();
+        if (entered === state.pin) {
+          state.me = state.selectedRoleOnLogin;
+          state.authenticated = true;
+          state.pinError = '';
+          state.presence[state.me] = Date.now();
+          persistState();
+          startSyncPolling();
+          render();
+          showToast(`Chào mừng ${state.players[state.me].name}!`, 'success');
+        } else {
+          state.pinError = 'Mã PIN không đúng, vui lòng thử lại!';
+          render();
+        }
+      });
+
+      // Header controls
+      document.getElementById('btn-toggle-partner-online')?.addEventListener('click', () => {
+        state.localPartnerOnline = !state.localPartnerOnline;
+        if (!state.localPartnerOnline && state.tab === 'challenge') {
+          clearG3Timer();
+          state.tab = 'study';
+        }
+        const partnerKey = state.me === 'A' ? 'B' : 'A';
+        showToast(`${state.players[partnerKey].name} đã ${state.localPartnerOnline ? 'Online — Đã mở khóa Thử thách!' : 'Offline'}`, state.localPartnerOnline ? 'success' : 'info');
+        render();
+      });
+
+      document.getElementById('btn-switch-role')?.addEventListener('click', () => {
+        state.me = state.me === 'A' ? 'B' : 'A';
+        persistState();
+        showToast(`Đã chuyển sang góc nhìn của ${state.players[state.me].name}`, 'info');
+        render();
+      });
+
+      document.getElementById('btn-open-settings')?.addEventListener('click', () => {
+        state.showSettingsModal = true;
+        render();
+      });
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.tab === 'challenge' && !areBothOnline()) {
+            showToast('Cả hai cần cùng online mới vào được Thử thách hôm nay!', 'warn');
+            return;
+          }
+          state.tab = btn.dataset.tab;
+          if (state.tab === 'study') clearG3Timer();
+          render();
+        });
+      });
+
+      // Study tab
+      document.querySelectorAll('[data-topic]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.topicId = btn.dataset.topic;
+          state.cardIndex = 0;
+          state.cardFlipped = false;
+          resetChallengeToLobby();
+          persistState();
+          render();
+        });
+      });
+
+      document.getElementById('btn-toggle-study-mode')?.addEventListener('click', () => {
+        state.studyMode = state.studyMode === 'flashcard' ? 'list' : 'flashcard';
+        render();
+      });
+
+      document.getElementById('btn-goto-challenge')?.addEventListener('click', () => {
+        if (!areBothOnline()) {
+          showToast('Cả hai cần cùng online mới vào được Thử thách hôm nay!', 'warn');
+          return;
+        }
+        state.tab = 'challenge';
+        render();
+      });
+
+      document.getElementById('flashcard-inner')?.addEventListener('click', e => {
+        if (e.target.closest('button')) return;
+        state.cardFlipped = !state.cardFlipped;
+        render();
+      });
+
+      document.getElementById('btn-prev-card')?.addEventListener('click', () => {
+        state.cardIndex = (state.cardIndex + 9) % 10;
+        state.cardFlipped = false;
+        render();
+      });
+
+      document.getElementById('btn-next-card')?.addEventListener('click', () => {
+        state.cardIndex = (state.cardIndex + 1) % 10;
+        state.cardFlipped = false;
+        render();
+      });
+
+      document.getElementById('btn-mark-learned')?.addEventListener('click', () => {
+        const w = getTopic().words[state.cardIndex];
+        if (!state.learned[state.me]) state.learned[state.me] = {};
+        state.learned[state.me][w.id] = !state.learned[state.me][w.id];
+        persistState();
+        pushFirebaseState();
+        render();
+      });
+
+      document.querySelectorAll('[data-toggle-word]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const wid = btn.dataset.toggleWord;
+          if (!state.learned[state.me]) state.learned[state.me] = {};
+          state.learned[state.me][wid] = !state.learned[state.me][wid];
+          persistState();
+          pushFirebaseState();
+          render();
+        });
+      });
+
+      // Speak buttons
+      document.querySelectorAll('[data-speak]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          speakText(btn.dataset.speak, parseFloat(btn.dataset.rate || '1'));
+        });
+      });
+
+      // Challenge Lobby
+      document.getElementById('btn-ready-me')?.addEventListener('click', () => {
+        state.challenge.ready[state.me] = !state.challenge.ready[state.me];
+        pushFirebaseState();
+        render();
+      });
+
+      document.getElementById('btn-toggle-bot')?.addEventListener('click', () => {
+        state.challenge.botMode = !state.challenge.botMode;
+        render();
+      });
+
+      document.getElementById('btn-start-demo-now')?.addEventListener('click', () => {
+        state.challenge.ready = { A: true, B: true };
+        startChallengeFlow();
+      });
+
+      document.getElementById('btn-start-online')?.addEventListener('click', () => {
+        if (state.challenge.ready.A && state.challenge.ready.B) {
+          startChallengeFlow();
+        }
+      });
+
+      // Game 1
+      document.querySelectorAll('[data-g1-word]').forEach(btn => {
+        btn.addEventListener('click', () => handleG1Select('word', btn.dataset.g1Word));
+      });
+      document.querySelectorAll('[data-g1-def]').forEach(btn => {
+        btn.addEventListener('click', () => handleG1Select('def', btn.dataset.g1Def));
+      });
+
+      // Game 2
+      const g2Input = document.getElementById('g2-input');
+      if (g2Input) {
+        g2Input.addEventListener('input', e => {
+          state.challenge.g2Input = e.target.value;
+        });
+      }
+      document.getElementById('g2-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        handleG2Submit();
+      });
+
+      document.getElementById('btn-g2-hint')?.addEventListener('click', () => {
+        const idx = state.challenge.g2Index;
+        state.challenge.g2HintsUsed[idx] = (state.challenge.g2HintsUsed[idx] || 0) + 1;
+        pushFirebaseState();
+        render();
+      });
+
+      document.getElementById('btn-g2-partner-hint')?.addEventListener('click', () => {
+        const idx = state.challenge.g2Index;
+        state.challenge.g2HintsUsed[idx] = (state.challenge.g2HintsUsed[idx] || 0) + 1;
+        pushFirebaseState();
+        showToast('Đã gửi gợi ý chữ cái đầu cho nửa kia! 💡', 'info');
+        render();
+      });
+
+      document.getElementById('btn-g2-pass')?.addEventListener('click', () => {
+        const idx = state.challenge.g2Index;
+        state.challenge.g2Passed[idx] = true;
+        pushFirebaseState();
+        showToast('Đã bật Cầu cứu! Nửa kia có thể điền hộ ô này.', 'warn');
+        render();
+      });
+
+      document.getElementById('btn-g2-quick-switch')?.addEventListener('click', () => {
+        const owner = getTopic().listeningScript[state.challenge.g2Index].blankOwner;
+        state.me = owner;
+        persistState();
+        render();
+      });
+
+      document.querySelectorAll('[data-cheer]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          spawnFloatingReaction(btn.dataset.cheer);
+        });
+      });
+
+      // Game 3
+      document.querySelectorAll('[data-g3-input]').forEach(inp => {
+        inp.addEventListener('input', e => {
+          state.challenge.g3Inputs[inp.dataset.g3Input] = e.target.value;
+        });
+      });
+      document.querySelectorAll('[data-g3-form]').forEach(form => {
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          handleG3Submit(form.dataset.g3Form);
+        });
+      });
+      document.getElementById('btn-g3-next')?.addEventListener('click', nextGame3Round);
+
+      // Result screen
+      document.getElementById('btn-replay-challenge')?.addEventListener('click', resetChallengeToLobby);
+      document.getElementById('btn-back-study')?.addEventListener('click', () => {
+        resetChallengeToLobby();
+        state.tab = 'study';
+        render();
+      });
+
+      // Settings modal
+      document.getElementById('btn-close-settings')?.addEventListener('click', () => {
+        state.showSettingsModal = false;
+        render();
+      });
+      document.getElementById('settings-backdrop')?.addEventListener('click', e => {
+        if (e.target.id === 'settings-backdrop') {
+          state.showSettingsModal = false;
+          render();
+        }
+      });
+      document.querySelectorAll('[data-set-sync]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.syncMode = btn.dataset.setSync;
+          render();
+        });
+      });
+      document.getElementById('btn-logout')?.addEventListener('click', () => {
+        state.authenticated = false;
+        state.showSettingsModal = false;
+        state.pinInput = '';
+        persistState();
+        render();
+      });
+      document.getElementById('btn-save-settings')?.addEventListener('click', () => {
+        const nA = document.getElementById('set-name-a')?.value.trim();
+        const nB = document.getElementById('set-name-b')?.value.trim();
+        const newPin = document.getElementById('set-pin')?.value.replace(/\D/g, '').slice(0, 4);
+        const fbUrl = document.getElementById('set-firebase-url')?.value.trim();
+
+        if (nA) state.players.A.name = nA;
+        if (nB) state.players.B.name = nB;
+        if (newPin && newPin.length === 4) state.pin = newPin;
+        if (typeof fbUrl === 'string') state.firebaseUrl = fbUrl;
+
+        state.showSettingsModal = false;
+        persistState();
+        startSyncPolling();
+        showToast('Đã lưu cài đặt cặp đôi!', 'success');
+        render();
+      });
+    }
+
+    // Boot
+    render();
+    if (state.authenticated) startSyncPolling();
+  </script>
+</body>
+</html>
