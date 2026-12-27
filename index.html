@@ -78,7 +78,7 @@
 
   <script>
     // =========================================================================
-    // 1. DATA: 6 EVERYDAY TOPICS x 10 WORDS + 10-SENTENCE A1-A2 STORIES
+    // 1. DATA: 6 EVERYDAY TOPICS x 10 WORDS + 10-SENTENCE A2-B1 STORIES
     // =========================================================================
     const TOPICS = [
       {
@@ -99,18 +99,18 @@
           { id: 'k9', word: 'seasoning', phonetic: '/ˈsiː.zən.ɪŋ/', pos: 'n', enDef: 'Salt, pepper, or herbs added for flavor', vi: 'Gia vị nêm nếm', example: 'The soup needs a bit more seasoning.', icon: '🧂', bg: 'from-purple-100 to-fuchsia-100', sceneLabel: 'Lọ muối, tiêu và gia vị' },
           { id: 'k10', word: 'takeout', phonetic: '/ˈteɪk.aʊt/', pos: 'n', enDef: 'Cooked restaurant food bought to eat at home', vi: 'Đồ ăn mang về', example: 'We are tired, so let us order takeout.', icon: '🛍️', bg: 'from-indigo-100 to-blue-100', sceneLabel: 'Túi đồ ăn đặt từ quán mang về' }
         ],
-        storyTitle: 'Cooking Dinner Together (A1–A2)',
+        storyTitle: 'Cooking Dinner Together (A2–B1)',
         storyParts: [
-          { blankOwner: 'A', text: 'First, we go to the shop and buy a big bag of ___ for dinner.', answer: 'grocery', viStandard: 'Đầu tiên, chúng tôi đi cửa hàng và mua một túi đồ đi chợ lớn cho bữa tối.', viGroups: [['đầu tiên', 'trước tiên'], ['cửa hàng', 'siêu thị', 'tiệm'], ['mua'], ['túi', 'giỏ', 'bịch'], ['đồ đi chợ', 'thực phẩm', 'đồ ăn'], ['bữa tối', 'tối']] },
-          { blankOwner: 'B', text: 'At home, I open my phone and read a simple chicken ___ online.', answer: 'recipe', viStandard: 'Ở nhà, tôi mở điện thoại và đọc một công thức nấu gà đơn giản trên mạng.', viGroups: [['ở nhà', 'về nhà'], ['điện thoại', 'máy'], ['đọc', 'xem'], ['công thức'], ['gà'], ['đơn giản', 'dễ']] },
-          { blankOwner: 'A', text: 'I put on a clean ___ so my clothes do not get dirty.', answer: 'apron', viStandard: 'Tôi mặc một chiếc tạp dề sạch để quần áo không bị bẩn.', viGroups: [['mặc', 'đeo'], ['tạp dề'], ['sạch'], ['quần áo', 'đồ'], ['không', 'khỏi'], ['bẩn', 'dơ']] },
-          { blankOwner: 'B', text: 'You wash the fresh onions and ___ them into small pieces.', answer: 'chop', viStandard: 'Bạn rửa hành tây tươi và thái chúng thành những miếng nhỏ.', viGroups: [['rửa'], ['hành'], ['thái', 'cắt', 'băm'], ['nhỏ', 'miếng nhỏ']] },
-          { blankOwner: 'A', text: 'Next, I turn on the ___ to boil hot water for our tea.', answer: 'kettle', viStandard: 'Tiếp theo, tôi bật ấm đun nước để đun nước nóng pha trà cho chúng ta.', viGroups: [['tiếp theo', 'sau đó'], ['bật', 'mở'], ['ấm', 'ấm đun nước', 'bình đun'], ['nước nóng', 'đun nước', 'sôi'], ['trà']] },
-          { blankOwner: 'B', text: 'We put the soup on the stove and let it ___ for ten minutes.', answer: 'simmer', viStandard: 'Chúng tôi đặt nồi súp lên bếp và để nó đun nhỏ lửa trong mười phút.', viGroups: [['súp', 'canh'], ['bếp'], ['đun nhỏ lửa', 'ninh', 'liu riu', 'hầm'], ['mười', '10'], ['phút']] },
-          { blankOwner: 'A', text: 'I taste the soup and add a little more ___ for better flavor.', answer: 'seasoning', viStandard: 'Tôi nếm thử súp và thêm một chút gia vị để ngon hơn.', viGroups: [['nếm', 'thử'], ['súp', 'canh'], ['thêm', 'cho'], ['gia vị'], ['ngon', 'đậm đà', 'hương vị']] },
-          { blankOwner: 'B', text: 'Then we fry the chicken until the skin is golden and ___.', answer: 'crispy', viStandard: 'Sau đó chúng tôi chiên gà cho đến khi lớp da vàng và giòn rụm.', viGroups: [['chiên', 'rán'], ['gà'], ['da'], ['vàng'], ['giòn', 'giòn rụm']] },
-          { blankOwner: 'A', text: 'We make too much food, so we save the ___ in the fridge.', answer: 'leftovers', viStandard: 'Chúng tôi nấu quá nhiều đồ ăn, nên cất đồ ăn thừa vào tủ lạnh.', viGroups: [['quá nhiều', 'nhiều'], ['đồ ăn', 'thức ăn'], ['cất', 'lưu', 'để'], ['đồ ăn thừa', 'thức ăn thừa', 'đồ dư'], ['tủ lạnh']] },
-          { blankOwner: 'B', text: 'Cooking together is so fun that we do not need to order ___ tonight!', answer: 'takeout', viStandard: 'Nấu ăn cùng nhau vui đến mức tối nay chúng ta không cần đặt đồ ăn mang về nữa!', viGroups: [['nấu ăn', 'nấu'], ['cùng nhau', 'chung'], ['vui'], ['không cần', 'chẳng cần'], ['đặt', 'gọi', 'order'], ['mang về', 'đồ ăn mang về', 'takeout']] }
+          { blankOwner: 'A', text: 'Before we start cooking, we stop by the local market to pick up a heavy ___ bag for dinner.', answer: 'grocery', viStandard: 'Trước khi bắt đầu nấu ăn, chúng tôi ghé chợ gần nhà để mua một túi thực phẩm nặng cho bữa tối.', viGroups: [['trước khi', 'nấu'], ['chợ', 'cửa hàng'], ['mua', 'lấy'], ['túi', 'giỏ'], ['thực phẩm', 'đồ đi chợ', 'đồ ăn'], ['bữa tối']] },
+          { blankOwner: 'B', text: 'As soon as we get home, I check a highly rated chicken ___ that I saved on my phone.', answer: 'recipe', viStandard: 'Ngay khi về đến nhà, tôi xem công thức nấu gà được đánh giá cao mà tôi đã lưu trên điện thoại.', viGroups: [['ngay khi', 'về nhà'], ['xem', 'kiểm tra', 'đọc'], ['công thức'], ['gà'], ['lưu', 'điện thoại']] },
+          { blankOwner: 'A', text: 'I always tie on a clean ___ before frying anything so oil does not stain my shirt.', answer: 'apron', viStandard: 'Tôi luôn đeo một chiếc tạp dề sạch trước khi chiên bất cứ thứ gì để dầu không làm bẩn áo.', viGroups: [['đeo', 'mặc'], ['tạp dề'], ['chiên', 'rán'], ['dầu', 'mỡ'], ['bẩn', 'dơ', 'áo']] },
+          { blankOwner: 'B', text: 'While I heat the pan, you carefully wash the garlic and ___ it into fine pieces.', answer: 'chop', viStandard: 'Trong khi tôi làm nóng chảo, bạn cẩn thận rửa tỏi và băm nhỏ thành từng miếng mịn.', viGroups: [['trong khi', 'chảo'], ['rửa', 'tỏi'], ['băm', 'thái', 'cắt'], ['nhỏ', 'mịn']] },
+          { blankOwner: 'A', text: 'Meanwhile, I switch on the electric ___ so we can have boiling water ready for the broth.', answer: 'kettle', viStandard: 'Trong lúc đó, tôi bật ấm đun nước điện để có sẵn nước sôi cho nước dùng.', viGroups: [['trong lúc đó', 'trong khi'], ['bật', 'mở'], ['ấm', 'ấm đun nước'], ['nước sôi', 'đun nước'], ['nước dùng', 'súp']] },
+          { blankOwner: 'B', text: 'Once the soup starts boiling, we lower the heat and let it ___ gently for fifteen minutes.', answer: 'simmer', viStandard: 'Khi nồi súp bắt đầu sôi, chúng tôi hạ nhỏ lửa và để nó ninh liu riu trong mười lăm phút.', viGroups: [['sôi', 'súp', 'canh'], ['hạ lửa', 'nhỏ lửa'], ['ninh', 'đun nhỏ lửa', 'liu riu'], ['15', 'mười lăm', 'phút']] },
+          { blankOwner: 'A', text: 'After tasting a spoonful, I decide to add a pinch of extra ___ to balance the flavor.', answer: 'seasoning', viStandard: 'Sau khi nếm thử một thìa, tôi quyết định thêm một chút gia vị để cân bằng hương vị.', viGroups: [['nếm', 'thử'], ['thêm', 'cho'], ['gia vị'], ['cân bằng', 'hương vị', 'ngon']] },
+          { blankOwner: 'B', text: 'We keep frying the chicken wings until the outside turns golden brown and wonderfully ___.', answer: 'crispy', viStandard: 'Chúng tôi tiếp tục chiên cánh gà cho đến khi bên ngoài chuyển màu vàng nâu và giòn rụm.', viGroups: [['chiên', 'rán'], ['gà'], ['vàng'], ['giòn', 'giòn rụm']] },
+          { blankOwner: 'A', text: 'Because we cooked much more than expected, we pack the ___ into glass containers for tomorrow.', answer: 'leftovers', viStandard: 'Vì nấu nhiều hơn dự kiến, chúng tôi cất đồ ăn thừa vào hộp thủy tinh cho ngày mai.', viGroups: [['vì', 'nhiều'], ['cất', 'đóng hộp', 'để'], ['đồ ăn thừa', 'thức ăn thừa', 'đồ dư'], ['ngày mai', 'hộp']] },
+          { blankOwner: 'B', text: 'Even though we were exhausted after work, cooking together felt way better than ordering ___!', answer: 'takeout', viStandard: 'Mặc dù rất mệt sau giờ làm, cùng nhau nấu ăn vẫn thấy tuyệt hơn hẳn so với việc đặt đồ ăn mang về!', viGroups: [['mặc dù', 'dù', 'mệt'], ['nấu ăn', 'cùng nhau'], ['tuyệt', 'ngon', 'tốt hơn'], ['đặt', 'gọi', 'order'], ['đồ ăn mang về', 'mang về', 'takeout']] }
         ]
       },
       {
@@ -131,18 +131,18 @@
           { id: 'w9', word: 'balcony', phonetic: '/ˈbæl.kə.ni/', pos: 'n', enDef: 'A small outdoor area attached to an upper floor', vi: 'Ban công', example: 'Let us drink coffee on the balcony.', icon: '🪴', bg: 'from-green-100 to-emerald-100', sceneLabel: 'Ban công có cây xanh' },
           { id: 'w10', word: 'playlist', phonetic: '/ˈpleɪ.lɪst/', pos: 'n', enDef: 'A chosen list of songs to listen to', vi: 'Danh sách phát nhạc', example: 'Put on our chill Sunday playlist.', icon: '🎵', bg: 'from-fuchsia-100 to-purple-100', sceneLabel: 'Danh sách bài hát yêu thích' }
         ],
-        storyTitle: 'Our Lazy Sunday at Home (A1–A2)',
+        storyTitle: 'Our Lazy Sunday at Home (A2–B1)',
         storyParts: [
-          { blankOwner: 'A', text: 'On Sunday morning, I play our favorite chill ___ on the speaker.', answer: 'playlist', viStandard: 'Sáng Chủ nhật, tôi bật danh sách nhạc nhẹ yêu thích của hai đứa trên loa.', viGroups: [['chủ nhật', 'sáng'], ['bật', 'mở', 'phát'], ['danh sách nhạc', 'playlist', 'nhạc'], ['yêu thích', 'thích'], ['loa']] },
-          { blankOwner: 'B', text: 'First, we wash our dirty clothes and finish the ___ early.', answer: 'laundry', viStandard: 'Đầu tiên, chúng tôi giặt quần áo bẩn và làm xong việc giặt giũ sớm.', viGroups: [['đầu tiên', 'trước'], ['giặt'], ['quần áo', 'đồ'], ['giặt giũ', 'quần áo cần giặt', 'đồ giặt'], ['sớm']] },
-          { blankOwner: 'A', text: 'I use the ___ to sweep the dust in the kitchen.', answer: 'broom', viStandard: 'Tôi dùng cây chổi để quét bụi trong nhà bếp.', viGroups: [['dùng', 'lấy'], ['chổi', 'cây chổi'], ['quét'], ['bụi'], ['bếp', 'nhà bếp']] },
-          { blankOwner: 'B', text: 'Then you ___ the carpet in the living room until it is clean.', answer: 'vacuum', viStandard: 'Sau đó bạn hút bụi tấm thảm ở phòng khách cho đến khi sạch.', viGroups: [['sau đó', 'rồi'], ['hút bụi'], ['thảm'], ['phòng khách'], ['sạch']] },
-          { blankOwner: 'A', text: 'After cleaning, we drink iced coffee together on the ___.', answer: 'balcony', viStandard: 'Sau khi dọn dẹp, chúng tôi cùng nhau uống cà phê đá ngoài ban công.', viGroups: [['sau khi', 'dọn'], ['uống'], ['cà phê'], ['ban công']] },
-          { blankOwner: 'B', text: 'At noon, I feel sleepy and take a short ___ on the bed.', answer: 'nap', viStandard: 'Buổi trưa, tôi thấy buồn ngủ và chợp mắt một giấc ngắn trên giường.', viGroups: [['trưa'], ['buồn ngủ'], ['ngủ ngắn', 'chợp mắt', 'ngủ trưa'], ['giường']] },
-          { blankOwner: 'A', text: 'I hug my soft ___ and sleep peacefully for twenty minutes.', answer: 'pillow', viStandard: 'Tôi ôm chiếc gối mềm và ngủ yên bình trong hai mươi phút.', viGroups: [['ôm'], ['gối'], ['mềm', 'êm'], ['ngủ'], ['20', 'hai mươi', 'phút']] },
-          { blankOwner: 'B', text: 'In the afternoon, we make popcorn as a ___ for movie time.', answer: 'snack', viStandard: 'Buổi chiều, chúng tôi làm bỏng ngô làm đồ ăn vặt để xem phim.', viGroups: [['chiều'], ['bỏng ngô', 'bắp rang'], ['đồ ăn vặt', 'ăn vặt'], ['xem phim', 'phim']] },
-          { blankOwner: 'A', text: 'It starts to rain, so we share a warm ___ on the sofa.', answer: 'blanket', viStandard: 'Trời bắt đầu mưa, nên chúng tôi đắp chung một chiếc chăn ấm trên ghế sofa.', viGroups: [['mưa'], ['chung', 'chia sẻ'], ['chăn', 'mền'], ['ấm'], ['sofa', 'ghế']] },
-          { blankOwner: 'B', text: 'With soft lights and rain outside, our home feels so ___!', answer: 'cozy', viStandard: 'Với ánh đèn dịu nhẹ và mưa bên ngoài, nhà mình cảm giác thật ấm cúng!', viGroups: [['đèn'], ['mưa'], ['nhà'], ['ấm cúng', 'dễ chịu', 'thoải mái']] }
+          { blankOwner: 'A', text: 'To start Sunday in a good mood, I connect the speaker and turn on our relaxing acoustic ___.', answer: 'playlist', viStandard: 'Để bắt đầu Chủ nhật với tâm trạng vui vẻ, tôi kết nối loa và bật danh sách nhạc acoustic thư giãn.', viGroups: [['chủ nhật', 'bắt đầu'], ['loa', 'kết nối'], ['bật', 'mở'], ['danh sách nhạc', 'playlist', 'nhạc'], ['thư giãn']] },
+          { blankOwner: 'B', text: 'Before relaxing, we decide to sort out the ___ so our clothes will dry before the afternoon rain.', answer: 'laundry', viStandard: 'Trước khi nghỉ ngơi, chúng tôi quyết định làm xong việc giặt giũ để quần áo kịp khô trước cơn mưa chiều.', viGroups: [['trước khi', 'nghỉ'], ['giặt giũ', 'đồ giặt', 'quần áo'], ['khô'], ['mưa']] },
+          { blankOwner: 'A', text: 'I grab the ___ from the corner and quickly sweep away all the crumbs under the dining table.', answer: 'broom', viStandard: 'Tôi lấy cây chổi ở góc phòng và nhanh chóng quét sạch vụn bánh dưới bàn ăn.', viGroups: [['lấy', 'cầm'], ['chổi', 'cây chổi'], ['quét'], ['vụn', 'bẩn', 'bàn']] },
+          { blankOwner: 'B', text: 'Meanwhile, you ___ the living room rug thoroughly so there is no dust left anywhere.', answer: 'vacuum', viStandard: 'Trong lúc đó, bạn hút bụi tấm thảm phòng khách thật kỹ để không còn chút bụi nào.', viGroups: [['trong lúc đó', 'trong khi'], ['hút bụi'], ['thảm'], ['phòng khách'], ['bụi', 'sạch']] },
+          { blankOwner: 'A', text: 'Once the apartment is spotless, we carry two glasses of iced coffee out onto the breezy ___.', answer: 'balcony', viStandard: 'Khi căn hộ đã sạch bóng, chúng tôi mang hai ly cà phê đá ra ngoài ban công lộng gió.', viGroups: [['sạch', 'căn hộ'], ['mang', 'cà phê'], ['ban công'], ['gió', 'mát']] },
+          { blankOwner: 'B', text: 'Right after lunch, I start feeling drowsy and decide to take a quick twenty-minute ___.', answer: 'nap', viStandard: 'Ngay sau bữa trưa, tôi bắt đầu thấy buồn ngủ và quyết định chợp mắt nhanh hai mươi phút.', viGroups: [['sau bữa trưa', 'trưa'], ['buồn ngủ'], ['chợp mắt', 'ngủ ngắn', 'ngủ trưa'], ['20', 'hai mươi', 'phút']] },
+          { blankOwner: 'A', text: 'You laugh because I always steal the softest ___ whenever we lie down together.', answer: 'pillow', viStandard: 'Bạn bật cười vì tôi lúc nào cũng giành chiếc gối êm nhất mỗi khi hai đứa nằm cùng nhau.', viGroups: [['cười'], ['giành', 'lấy'], ['gối'], ['êm', 'mềm']] },
+          { blankOwner: 'B', text: 'Later in the afternoon, we prepare homemade butter popcorn as our favorite movie ___.', answer: 'snack', viStandard: 'Chiều muộn, chúng tôi tự làm bỏng ngô bơ làm món ăn vặt yêu thích để xem phim.', viGroups: [['chiều'], ['bỏng ngô', 'bắp rang'], ['đồ ăn vặt', 'ăn vặt'], ['phim']] },
+          { blankOwner: 'A', text: 'Since the air conditioner feels a bit chilly, we pull a thick ___ over our legs on the sofa.', answer: 'blanket', viStandard: 'Vì máy lạnh hơi se lạnh, chúng tôi kéo một chiếc chăn dày đắp lên chân trên ghế sofa.', viGroups: [['máy lạnh', 'điều hòa', 'lạnh'], ['kéo', 'đắp'], ['chăn', 'mền'], ['sofa', 'ghế']] },
+          { blankOwner: 'B', text: 'Listening to the rain outside with warm lamps on makes our little living room feel unbelievably ___!', answer: 'cozy', viStandard: 'Nghe tiếng mưa bên ngoài dưới ánh đèn vàng khiến phòng khách nhỏ của chúng ta ấm cúng đến khó tin!', viGroups: [['mưa'], ['đèn'], ['phòng khách', 'nhà'], ['ấm cúng', 'dễ chịu']] }
         ]
       },
       {
@@ -163,18 +163,18 @@
           { id: 'd9', word: 'traffic', phonetic: '/ˈtræf.ɪk/', pos: 'n', enDef: 'Cars and bikes moving along the street', vi: 'Giao thông, xe cộ', example: 'Leave early to avoid evening traffic.', icon: '🚦', bg: 'from-red-100 to-amber-100', sceneLabel: 'Đèn đỏ và dòng xe giờ tan tầm' },
           { id: 'd10', word: 'souvenir', phonetic: '/ˌsuː.vənˈɪər/', pos: 'n', enDef: 'A small gift kept to remember a place', vi: 'Quà lưu niệm', example: 'Let us buy a cute souvenir.', icon: '🎁', bg: 'from-violet-100 to-indigo-100', sceneLabel: 'Món quà nhỏ làm kỷ niệm' }
         ],
-        storyTitle: 'Our Evening Date (A1–A2)',
+        storyTitle: 'Our Evening Date (A2–B1)',
         storyParts: [
-          { blankOwner: 'A', text: 'We leave home early to avoid heavy ___ on the main road.', answer: 'traffic', viStandard: 'Chúng tôi rời nhà sớm để tránh kẹt xe đông đúc trên đường chính.', viGroups: [['rời nhà', 'đi sớm', 'sớm'], ['tránh'], ['kẹt xe', 'giao thông', 'xe cộ'], ['đường']] },
-          { blankOwner: 'B', text: 'The sky looks dark, so I bring a big ___ for both of us.', answer: 'umbrella', viStandard: 'Bầu trời trông tối đen, nên tôi mang theo một chiếc ô lớn cho cả hai chúng ta.', viGroups: [['trời', 'bầu trời'], ['tối', 'âm u'], ['mang'], ['ô', 'dù'], ['hai', 'chúng ta']] },
-          { blankOwner: 'A', text: 'We arrive at the cinema and show our movie ___ at the gate.', answer: 'ticket', viStandard: 'Chúng tôi đến rạp chiếu phim và đưa vé xem phim ở cổng.', viGroups: [['đến', 'tới'], ['rạp', 'phim'], ['đưa', 'xuất trình', 'cho xem'], ['vé'], ['cổng', 'cửa']] },
-          { blankOwner: 'B', text: 'After the movie, we find a quiet corner ___ in a small diner.', answer: 'booth', viStandard: 'Sau bộ phim, chúng tôi tìm một góc bàn ghế đệm yên tĩnh trong quán nhỏ.', viGroups: [['sau', 'phim'], ['tìm', 'ngồi'], ['yên tĩnh'], ['bàn', 'ghế', 'góc quán'], ['quán']] },
-          { blankOwner: 'A', text: 'We open the ___ and pick two bowls of hot noodles.', answer: 'menu', viStandard: 'Chúng tôi mở thực đơn và chọn hai bát mì nóng.', viGroups: [['mở', 'xem'], ['thực đơn', 'menu'], ['chọn', 'gọi'], ['hai', '2'], ['mì']] },
-          { blankOwner: 'B', text: 'At the end of dinner, we share a sweet chocolate cake for ___.', answer: 'dessert', viStandard: 'Cuối bữa tối, chúng tôi ăn chung một miếng bánh sô cô la ngọt làm món tráng miệng.', viGroups: [['cuối', 'bữa tối'], ['chung', 'chia'], ['bánh', 'sô cô la', 'ngọt'], ['tráng miệng']] },
-          { blankOwner: 'A', text: 'We call the waiter and ask for the ___ to pay.', answer: 'bill', viStandard: 'Chúng tôi gọi phục vụ và xin hóa đơn để thanh toán.', viGroups: [['gọi', 'nhờ'], ['phục vụ', 'nhân viên'], ['hóa đơn', 'bill', 'tính tiền'], ['trả tiền', 'thanh toán']] },
-          { blankOwner: 'B', text: 'Next, we hold hands and ___ slowly through the quiet park.', answer: 'stroll', viStandard: 'Tiếp theo, chúng tôi nắm tay nhau và đi dạo thong thả qua công viên yên tĩnh.', viGroups: [['nắm tay'], ['đi dạo', 'dạo bộ', 'đi bộ'], ['chậm', 'thong thả'], ['công viên']] },
-          { blankOwner: 'A', text: 'We stop by the river and watch the orange ___ together.', answer: 'sunset', viStandard: 'Chúng tôi dừng bên bờ sông và cùng nhau ngắm hoàng hôn màu cam.', viGroups: [['dừng', 'đứng'], ['sông'], ['ngắm', 'xem'], ['hoàng hôn'], ['cam']] },
-          { blankOwner: 'B', text: 'Before going home, we buy a cute keychain as a ___ of our date.', answer: 'souvenir', viStandard: 'Trước khi về nhà, chúng tôi mua một chiếc móc khóa dễ thương làm quà lưu niệm buổi hẹn.', viGroups: [['trước khi', 'về nhà'], ['mua'], ['móc khóa'], ['dễ thương', 'xinh'], ['quà lưu niệm', 'kỷ niệm']] }
+          { blankOwner: 'A', text: 'We decided to leave thirty minutes early so we would not get stuck in rush-hour ___.', answer: 'traffic', viStandard: 'Chúng tôi quyết định đi sớm ba mươi phút để không bị kẹt trong dòng xe giờ cao điểm.', viGroups: [['sớm', '30', 'ba mươi'], ['tránh', 'không bị kẹt'], ['kẹt xe', 'giao thông', 'xe cộ'], ['cao điểm']] },
+          { blankOwner: 'B', text: 'Although the weather app promised clear skies, I still packed a folding ___ just in case.', answer: 'umbrella', viStandard: 'Mặc dù ứng dụng thời tiết báo trời quang đãng, tôi vẫn mang theo một chiếc ô gấp phòng hờ.', viGroups: [['mặc dù', 'dù', 'thời tiết'], ['mang', 'đem'], ['ô', 'dù'], ['phòng hờ', 'đề phòng']] },
+          { blankOwner: 'A', text: 'When we reached the cinema entrance, I opened the digital ___ I had booked online.', answer: 'ticket', viStandard: 'Khi đến cổng rạp chiếu phim, tôi mở chiếc vé điện tử mà mình đã đặt trực tuyến.', viGroups: [['rạp', 'phim'], ['mở', 'đưa'], ['vé'], ['đặt', 'trực tuyến', 'online']] },
+          { blankOwner: 'B', text: 'After the film ended, the waiter kindly led us to a private corner ___ away from the crowd.', answer: 'booth', viStandard: 'Sau khi phim kết thúc, phục vụ dẫn chúng tôi tới một góc bàn ghế đệm riêng tư tránh xa đám đông.', viGroups: [['phim', 'xong'], ['phục vụ', 'dẫn'], ['riêng tư', 'góc'], ['bàn', 'ghế', 'góc quán']] },
+          { blankOwner: 'A', text: 'We spent five minutes browsing the ___ before agreeing to try the chef’s signature pasta.', answer: 'menu', viStandard: 'Chúng tôi mất năm phút xem thực đơn trước khi thống nhất thử món mì Ý đặc trưng của đầu bếp.', viGroups: [['xem', 'đọc'], ['thực đơn', 'menu'], ['thử', 'chọn'], ['mì', 'đầu bếp']] },
+          { blankOwner: 'B', text: 'Even though we were already quite full, we could not resist sharing a tiramisu for ___.', answer: 'dessert', viStandard: 'Mặc dù đã khá no, chúng tôi vẫn không cưỡng lại được việc ăn chung một phần tiramisu làm tráng miệng.', viGroups: [['dù', 'no'], ['chung', 'chia'], ['tiramisu', 'bánh'], ['tráng miệng']] },
+          { blankOwner: 'A', text: 'Once we finished our drinks, I raised my hand to ask the waiter for the ___.', answer: 'bill', viStandard: 'Khi uống xong nước, tôi giơ tay gọi nhân viên phục vụ xin hóa đơn thanh toán.', viGroups: [['xong', 'nước'], ['gọi', 'xin'], ['hóa đơn', 'bill', 'tính tiền']] },
+          { blankOwner: 'B', text: 'Instead of heading straight home, we chose to ___ hand in hand along the lit riverwalk.', answer: 'stroll', viStandard: 'Thay vì về nhà ngay, chúng tôi chọn nắm tay nhau đi dạo thong thả dọc lối đi ven sông lên đèn.', viGroups: [['thay vì', 'về nhà'], ['nắm tay'], ['đi dạo', 'dạo bộ'], ['sông']] },
+          { blankOwner: 'A', text: 'We stood quietly by the bridge and admired the pink and orange ___ reflecting on the water.', answer: 'sunset', viStandard: 'Chúng tôi đứng lặng lẽ bên cây cầu và ngắm nhìn hoàng hôn hồng cam phản chiếu trên mặt nước.', viGroups: [['cầu', 'đứng'], ['ngắm', 'nhìn'], ['hoàng hôn'], ['nước', 'phản chiếu']] },
+          { blankOwner: 'B', text: 'At a tiny night stall nearby, we picked up matching keychains as a sweet ___ of the evening.', answer: 'souvenir', viStandard: 'Ở một quầy hàng đêm nhỏ gần đó, chúng tôi chọn cặp móc khóa đôi làm quà lưu niệm ngọt ngào cho buổi tối.', viGroups: [['quầy', 'mua', 'chọn'], ['móc khóa'], ['quà lưu niệm', 'kỷ niệm'], ['buổi tối']] }
         ]
       },
       {
@@ -195,18 +195,18 @@
           { id: 's9', word: 'wallet', phonetic: '/ˈwɒl.ɪt/', pos: 'n', enDef: 'A small folding case for cash and cards', vi: 'Cái ví tiền', example: 'I left my wallet in my jacket pocket.', icon: '👛', bg: 'from-orange-100 to-amber-100', sceneLabel: 'Chiếc ví đựng tiền và thẻ' },
           { id: 's10', word: 'budget', phonetic: '/ˈbʌdʒ.ɪt/', pos: 'n', enDef: 'A planned amount of money you can spend', vi: 'Ngân sách chi tiêu', example: 'We stayed under our weekly food budget.', icon: '💰', bg: 'from-yellow-100 to-emerald-100', sceneLabel: 'Khoản tiền dự trù đi chợ' }
         ],
-        storyTitle: 'A Quick Supermarket Trip (A1–A2)',
+        storyTitle: 'A Quick Supermarket Trip (A2–B1)',
         storyParts: [
-          { blankOwner: 'A', text: 'At the entrance, I grab a big metal ___ to hold our food.', answer: 'trolley', viStandard: 'Ở lối vào, tôi lấy một chiếc xe đẩy lớn để đựng đồ ăn của chúng ta.', viGroups: [['lối vào', 'cửa'], ['lấy'], ['xe đẩy'], ['đồ ăn', 'thực phẩm']] },
-          { blankOwner: 'B', text: 'We walk down the snack ___ and look for our favorite cookies.', answer: 'aisle', viStandard: 'Chúng tôi đi dọc lối đi khu đồ ăn vặt và tìm bánh quy yêu thích.', viGroups: [['đi', 'dọc'], ['lối đi', 'dãy', 'khu'], ['ăn vặt', 'snack'], ['tìm'], ['bánh quy', 'bánh']] },
-          { blankOwner: 'A', text: 'You reach the top ___ to get a box of chocolate cereal.', answer: 'shelf', viStandard: 'Bạn với lên kệ trên cùng để lấy một hộp ngũ cốc sô cô la.', viGroups: [['với', 'lấy'], ['kệ'], ['trên cùng', 'cao'], ['hộp'], ['ngũ cốc', 'sô cô la']] },
-          { blankOwner: 'B', text: 'Next, we pick some ___ apples and green lettuce from the farm stand.', answer: 'fresh', viStandard: 'Tiếp theo, chúng tôi chọn vài quả táo tươi và rau xà lách xanh.', viGroups: [['chọn', 'lấy'], ['táo'], ['tươi', 'tươi ngon'], ['rau', 'xà lách']] },
-          { blankOwner: 'A', text: 'Look! Our favorite milk has a thirty percent ___ today.', answer: 'discount', viStandard: 'Nhìn kìa! Sữa yêu thích của hai đứa hôm nay được giảm giá ba mươi phần trăm.', viGroups: [['nhìn', 'xem'], ['sữa'], ['giảm giá', 'khuyến mãi'], ['30', 'ba mươi']] },
-          { blankOwner: 'B', text: 'We walk to the checkout and stand in a short ___.', answer: 'queue', viStandard: 'Chúng tôi đi tới quầy thanh toán và đứng vào một hàng chờ ngắn.', viGroups: [['quầy', 'thanh toán', 'tính tiền'], ['đứng', 'xếp hàng'], ['hàng', 'hàng người'], ['ngắn']] },
-          { blankOwner: 'A', text: 'The friendly ___ smiles and scans all our items very fast.', answer: 'cashier', viStandard: 'Nhân viên thu ngân thân thiện mỉm cười và quét toàn bộ đồ của chúng tôi rất nhanh.', viGroups: [['thân thiện'], ['thu ngân'], ['cười'], ['quét'], ['nhanh']] },
-          { blankOwner: 'B', text: 'I open my ___ and tap my bank card to pay.', answer: 'wallet', viStandard: 'Tôi mở ví tiền và chạm thẻ ngân hàng để thanh toán.', viGroups: [['mở'], ['ví', 'bóp'], ['thẻ'], ['thanh toán', 'trả tiền']] },
-          { blankOwner: 'A', text: 'I take the paper ___ and check the total price.', answer: 'receipt', viStandard: 'Tôi lấy tờ biên lai giấy và kiểm tra tổng số tiền.', viGroups: [['lấy'], ['biên lai', 'hóa đơn'], ['kiểm tra', 'xem'], ['tổng', 'giá', 'tiền']] },
-          { blankOwner: 'B', text: 'Great job! We stayed safely under our weekly ___!', answer: 'budget', viStandard: 'Tuyệt vời! Chúng ta đã chi tiêu an toàn trong ngân sách tuần này!', viGroups: [['tuyệt', 'giỏi'], ['trong', 'dưới'], ['ngân sách', 'dự trù', 'chi tiêu'], ['tuần']] }
+          { blankOwner: 'A', text: 'Since we have a long shopping list today, I grab a large ___ instead of a small basket.', answer: 'trolley', viStandard: 'Vì danh sách mua sắm hôm nay khá dài, tôi lấy một chiếc xe đẩy lớn thay vì giỏ nhỏ.', viGroups: [['vì', 'danh sách'], ['lấy'], ['xe đẩy'], ['thay vì', 'giỏ']] },
+          { blankOwner: 'B', text: 'We head straight to the dairy ___ because we completely ran out of milk this morning.', answer: 'aisle', viStandard: 'Chúng tôi đi thẳng tới dãy hàng sữa vì sáng nay nhà đã hết sạch sữa rồi.', viGroups: [['đi thẳng', 'tới'], ['dãy', 'lối đi', 'khu'], ['sữa'], ['hết']] },
+          { blankOwner: 'A', text: 'Because I am a bit taller, I help you reach the top ___ to grab your favorite oat cereal.', answer: 'shelf', viStandard: 'Vì tôi cao hơn một chút, tôi giúp bạn với lên kệ trên cùng lấy hộp ngũ cốc yến mạch yêu thích.', viGroups: [['cao', 'giúp'], ['với', 'lấy'], ['kệ'], ['ngũ cốc']] },
+          { blankOwner: 'B', text: 'In the produce section, we carefully check the strawberries to make sure they are truly ___.', answer: 'fresh', viStandard: 'Ở khu nông sản, chúng tôi kiểm tra kỹ những quả dâu tây để chắc chắn chúng thật sự tươi ngon.', viGroups: [['kiểm tra', 'xem'], ['dâu tây', 'dâu'], ['chắc chắn'], ['tươi', 'tươi ngon']] },
+          { blankOwner: 'A', text: 'Luckily, our favorite brand of coffee beans happens to have a thirty percent ___ this weekend.', answer: 'discount', viStandard: 'May mắn thay, thương hiệu cà phê hạt yêu thích của hai đứa cuối tuần này lại được giảm giá 30%.', viGroups: [['may mắn'], ['cà phê'], ['giảm giá', 'khuyến mãi'], ['30', 'ba mươi']] },
+          { blankOwner: 'B', text: 'Even though the store is busy, we spot a checkout lane with a surprisingly short ___.', answer: 'queue', viStandard: 'Mặc dù siêu thị khá đông, chúng tôi vẫn thấy một quầy thanh toán có hàng xếp ngắn bất ngờ.', viGroups: [['dù', 'đông'], ['quầy', 'thanh toán'], ['hàng', 'xếp hàng'], ['ngắn']] },
+          { blankOwner: 'A', text: 'The polite ___ greets us warmly and scans every single barcode in less than a minute.', answer: 'cashier', viStandard: 'Nhân viên thu ngân lịch sự chào chúng tôi niềm nở và quét hết mã vạch chưa đầy một phút.', viGroups: [['lịch sự', 'thân thiện'], ['thu ngân'], ['quét'], ['một phút', 'nhanh']] },
+          { blankOwner: 'B', text: 'I reach into my jacket pocket, pull out my ___, and tap my contactless card to pay.', answer: 'wallet', viStandard: 'Tôi thò tay vào túi áo khoác, lấy chiếc ví ra và chạm thẻ không tiếp xúc để thanh toán.', viGroups: [['túi', 'lấy'], ['ví', 'bóp'], ['thẻ'], ['thanh toán', 'trả tiền']] },
+          { blankOwner: 'A', text: 'Before walking away, I quickly glance at the ___ to double-check that the sale price was applied.', answer: 'receipt', viStandard: 'Trước khi rời đi, tôi liếc nhanh tờ biên lai để kiểm tra lại xem giá giảm đã được áp dụng chưa.', viGroups: [['trước khi', 'rời đi'], ['xem', 'kiểm tra'], ['biên lai', 'hóa đơn'], ['giảm giá', 'giá']] },
+          { blankOwner: 'B', text: 'We high-five in the parking lot because we managed to stay comfortably within our weekly ___!', answer: 'budget', viStandard: 'Hai đứa đập tay nhau ngoài bãi xe vì đã xoay xở chi tiêu thoải mái trong ngân sách tuần này!', viGroups: [['đập tay', 'bãi xe'], ['trong', 'dưới'], ['ngân sách', 'dự trù', 'chi tiêu'], ['tuần']] }
         ]
       },
       {
@@ -227,18 +227,18 @@
           { id: 't9', word: 'sunglasses', phonetic: '/ˈsʌn.ɡlɑː.sɪz/', pos: 'n', enDef: 'Dark glasses worn to protect eyes from sunlight', vi: 'Kính râm', example: 'Wear your sunglasses, it is super sunny.', icon: '🕶️', bg: 'from-orange-100 to-yellow-100', sceneLabel: 'Kính râm chống nắng chói' },
           { id: 't10', word: 'memory', phonetic: '/ˈmem.ər.i/', pos: 'n', enDef: 'Something happy you remember from the past', vi: 'Kỷ niệm', example: 'This trip is my favorite memory with you.', icon: '💭', bg: 'from-pink-100 to-purple-100', sceneLabel: 'Kỷ niệm đẹp khó quên' }
         ],
-        storyTitle: 'Our Beach Vacation (A1–A2)',
+        storyTitle: 'Our Beach Vacation (A2–B1)',
         storyParts: [
-          { blankOwner: 'A', text: 'Before our trip, we pack all our summer clothes into one big ___.', answer: 'suitcase', viStandard: 'Trước chuyến đi, chúng tôi xếp toàn bộ quần áo mùa hè vào một chiếc vali lớn.', viGroups: [['trước', 'chuyến đi'], ['xếp', 'đóng gói'], ['quần áo', 'mùa hè'], ['vali', 'hành lý']] },
-          { blankOwner: 'B', text: 'I check my bag twice to make sure my ___ is inside.', answer: 'passport', viStandard: 'Tôi kiểm tra túi hai lần để chắc chắn hộ chiếu có bên trong.', viGroups: [['kiểm tra'], ['túi'], ['hai lần', '2 lần'], ['chắc chắn'], ['hộ chiếu']] },
-          { blankOwner: 'A', text: 'We take a taxi and arrive at the ___ two hours early.', answer: 'airport', viStandard: 'Chúng tôi bắt taxi và đến sân bay sớm hai tiếng.', viGroups: [['taxi'], ['đến', 'tới'], ['sân bay'], ['sớm'], ['hai', '2', 'tiếng', 'giờ']] },
-          { blankOwner: 'B', text: 'On the plane, you let me sit by the ___ to watch the clouds.', answer: 'window', viStandard: 'Trên máy bay, bạn nhường tôi ngồi cạnh cửa sổ để ngắm mây.', viGroups: [['máy bay'], ['nhường', 'cho'], ['ngồi'], ['cửa sổ'], ['ngắm', 'xem', 'mây']] },
-          { blankOwner: 'A', text: 'After landing, we check into a bright ___ near the sea.', answer: 'hotel', viStandard: 'Sau khi hạ cánh, chúng tôi nhận phòng ở một khách sạn sáng sủa gần biển.', viGroups: [['hạ cánh'], ['nhận phòng', 'vào'], ['khách sạn'], ['gần biển', 'biển']] },
-          { blankOwner: 'B', text: 'It is sunny outside, so we both put on our ___.', answer: 'sunglasses', viStandard: 'Bên ngoài trời nắng, nên cả hai chúng tôi đều đeo kính râm.', viGroups: [['nắng'], ['cả hai'], ['đeo'], ['kính râm', 'kính mát']] },
-          { blankOwner: 'A', text: 'We run down to the sandy ___ and feel the cool water.', answer: 'beach', viStandard: 'Chúng tôi chạy xuống bãi biển đầy cát và cảm nhận làn nước mát.', viGroups: [['chạy'], ['bãi biển', 'biển'], ['cát'], ['nước mát', 'mát']] },
-          { blankOwner: 'B', text: 'I take out my ___ and snap ten funny photos of you.', answer: 'camera', viStandard: 'Tôi lấy máy ảnh ra và chụp mười tấm hình hài hước của bạn.', viGroups: [['lấy'], ['máy ảnh'], ['chụp'], ['mười', '10', 'ảnh', 'hình'], ['hài', 'vui']] },
-          { blankOwner: 'A', text: 'Later, we open a ___ on my phone to find a seafood restaurant.', answer: 'map', viStandard: 'Sau đó, chúng tôi mở bản đồ trên điện thoại để tìm một nhà hàng hải sản.', viGroups: [['mở', 'xem'], ['bản đồ'], ['điện thoại'], ['tìm'], ['hải sản', 'nhà hàng', 'quán']] },
-          { blankOwner: 'B', text: 'This sunny weekend together is my favorite ___ of the year!', answer: 'memory', viStandard: 'Cuối tuần đầy nắng bên nhau này là kỷ niệm yêu thích nhất trong năm của tôi!', viGroups: [['cuối tuần', 'nắng'], ['bên nhau', 'cùng nhau'], ['kỷ niệm'], ['yêu thích', 'đẹp nhất'], ['năm']] }
+          { blankOwner: 'A', text: 'The night before departure, we somehow squeezed all our outfits into one shared ___.', answer: 'suitcase', viStandard: 'Đêm trước ngày khởi hành, bằng cách nào đó chúng tôi đã nhét vừa hết quần áo vào một chiếc vali chung.', viGroups: [['đêm trước', 'khởi hành'], ['quần áo', 'đồ'], ['vali', 'hành lý'], ['chung']] },
+          { blankOwner: 'B', text: 'Before locking the front door, I double-checked my pouch to be certain my ___ was inside.', answer: 'passport', viStandard: 'Trước khi khóa cửa chính, tôi kiểm tra lại túi nhỏ để chắc chắn hộ chiếu đã ở bên trong.', viGroups: [['khóa cửa', 'trước khi'], ['kiểm tra'], ['chắc chắn'], ['hộ chiếu']] },
+          { blankOwner: 'A', text: 'We booked an early cab and reached the ___ with plenty of time to grab breakfast.', answer: 'airport', viStandard: 'Chúng tôi đặt xe sớm và đến sân bay dư dả thời gian để kịp ăn sáng.', viGroups: [['đặt xe', 'taxi', 'sớm'], ['đến', 'sân bay'], ['ăn sáng', 'thời gian']] },
+          { blankOwner: 'B', text: 'Even though you love watching clouds too, you sweetly offered me the ___ seat on the flight.', answer: 'window', viStandard: 'Mặc dù bạn cũng thích ngắm mây, bạn vẫn ngọt ngào nhường tôi ghế cạnh cửa sổ trên chuyến bay.', viGroups: [['dù', 'ngắm mây'], ['nhường', 'cho'], ['ghế', 'cửa sổ'], ['chuyến bay', 'máy bay']] },
+          { blankOwner: 'A', text: 'As soon as we landed, a shuttle took us to a boutique ___ overlooking the ocean.', answer: 'hotel', viStandard: 'Ngay khi hạ cánh, xe trung chuyển đưa chúng tôi đến một khách sạn nhỏ xinh nhìn ra đại dương.', viGroups: [['hạ cánh'], ['xe', 'đưa'], ['khách sạn'], ['biển', 'đại dương']] },
+          { blankOwner: 'B', text: 'Because the midday glare was blinding, we both put on our ___ before stepping outside.', answer: 'sunglasses', viStandard: 'Vì nắng trưa chói chang, cả hai chúng tôi đều đeo kính râm trước khi bước ra ngoài.', viGroups: [['nắng', 'chói'], ['đeo'], ['kính râm', 'kính mát'], ['ra ngoài']] },
+          { blankOwner: 'A', text: 'We kicked off our sandals and walked barefoot along the quiet ___ as gentle waves rolled in.', answer: 'beach', viStandard: 'Chúng tôi tháo dép và đi chân trần dọc bãi biển yên tĩnh khi những con sóng nhẹ vỗ vào bờ.', viGroups: [['chân trần', 'đi'], ['bãi biển', 'biển'], ['sóng']] },
+          { blankOwner: 'B', text: 'I pulled out my vintage ___ and captured candid shots of you laughing in the wind.', answer: 'camera', viStandard: 'Tôi lấy chiếc máy ảnh cổ điển ra và chụp những khoảnh khắc tự nhiên khi bạn cười trong gió.', viGroups: [['lấy'], ['máy ảnh'], ['chụp'], ['cười', 'gió']] },
+          { blankOwner: 'A', text: 'When we got hungry at dusk, we zoomed in on an offline ___ to find a hidden seafood spot.', answer: 'map', viStandard: 'Khi thấy đói lúc chạng vạng, chúng tôi phóng to bản đồ ngoại tuyến để tìm một quán hải sản ẩn mình.', viGroups: [['đói', 'tối'], ['bản đồ'], ['tìm'], ['hải sản', 'quán']] },
+          { blankOwner: 'B', text: 'Looking back at those sunset photos, this short getaway became my most treasured ___ of the year!', answer: 'memory', viStandard: 'Nhìn lại những bức ảnh hoàng hôn đó, chuyến đi ngắn này đã trở thành kỷ niệm quý giá nhất năm của tôi!', viGroups: [['ảnh', 'hoàng hôn'], ['chuyến đi'], ['kỷ niệm'], ['quý giá', 'đẹp nhất', 'năm']] }
         ]
       },
       {
@@ -259,18 +259,18 @@
           { id: 'wd9', word: 'tired', phonetic: '/ˈtaɪəd/', pos: 'adj', enDef: 'Needing rest or sleep after working hard', vi: 'Mệt mỏi', example: 'I feel a bit tired after a long day.', icon: '😮‍💨', bg: 'from-purple-100 to-indigo-100', sceneLabel: 'Cảm giác mệt mỏi cuối ngày' },
           { id: 'wd10', word: 'hug', phonetic: '/hʌɡ/', pos: 'n', enDef: 'Holding someone closely with your arms to show love', vi: 'Cái ôm', example: 'Give me a big hug when you get home.', icon: '🤗', bg: 'from-rose-100 to-amber-100', sceneLabel: 'Một cái ôm ấm áp cuối ngày' }
         ],
-        storyTitle: 'A Busy Weekday (A1–A2)',
+        storyTitle: 'A Busy Weekday (A2–B1)',
         storyParts: [
-          { blankOwner: 'A', text: 'At seven in the morning, my loud ___ wakes me up.', answer: 'alarm', viStandard: 'Lúc bảy giờ sáng, chuông báo thức ồn ào đánh thức tôi dậy.', viGroups: [['7', 'bảy', 'sáng'], ['báo thức', 'chuông'], ['đánh thức', 'dậy', 'thức']] },
-          { blankOwner: 'B', text: 'I go to the kitchen and make a hot cup of ___ to wake up.', answer: 'coffee', viStandard: 'Tôi vào bếp và pha một ly cà phê nóng cho tỉnh táo.', viGroups: [['bếp'], ['pha', 'làm'], ['cà phê'], ['nóng'], ['tỉnh', 'dậy']] },
-          { blankOwner: 'A', text: 'I pack my ___ and charger into my backpack before leaving.', answer: 'laptop', viStandard: 'Tôi cất laptop và cục sạc vào ba lô trước khi ra ngoài.', viGroups: [['cất', 'bỏ', 'xếp'], ['laptop', 'máy tính'], ['sạc'], ['ba lô', 'cặp']] },
-          { blankOwner: 'B', text: 'At my desk, I open my ___ and write three goals for today.', answer: 'notebook', viStandard: 'Tại bàn làm việc, tôi mở sổ tay và viết ba mục tiêu cho hôm nay.', viGroups: [['bàn'], ['mở'], ['sổ', 'sổ tay', 'vở'], ['viết', 'ghi'], ['ba', '3', 'mục tiêu']] },
-          { blankOwner: 'A', text: 'At ten, I join a short ___ with my team to share ideas.', answer: 'meeting', viStandard: 'Lúc mười giờ, tôi tham gia một cuộc họp ngắn với nhóm để chia sẻ ý tưởng.', viGroups: [['10', 'mười'], ['tham gia', 'vào'], ['cuộc họp', 'họp'], ['nhóm', 'team'], ['ý tưởng']] },
-          { blankOwner: 'B', text: 'I work fast so I can finish my task before the five PM ___.', answer: 'deadline', viStandard: 'Tôi làm việc nhanh để có thể xong nhiệm vụ trước hạn chót 5 giờ chiều.', viGroups: [['làm', 'nhanh'], ['xong', 'hoàn thành'], ['trước'], ['hạn chót', 'deadline'], ['5', 'năm']] },
-          { blankOwner: 'A', text: 'At noon, I take a short ___ to stretch and eat lunch.', answer: 'break', viStandard: 'Buổi trưa, tôi nghỉ giải lao một chút để vươn vai và ăn trưa.', viGroups: [['trưa'], ['nghỉ', 'giải lao'], ['ăn trưa', 'ăn']] },
-          { blankOwner: 'B', text: 'During lunch, I send you a sweet ___ to ask how your day is.', answer: 'message', viStandard: 'Trong bữa trưa, tôi gửi cho bạn một tin nhắn ngọt ngào để hỏi thăm ngày hôm nay.', viGroups: [['trưa'], ['gửi', 'nhắn'], ['tin nhắn'], ['ngọt ngào', 'dễ thương'], ['hỏi']] },
-          { blankOwner: 'A', text: 'By six in the evening, I feel very ___ from working all day.', answer: 'tired', viStandard: 'Đến sáu giờ tối, tôi cảm thấy rất mệt mỏi vì làm việc cả ngày.', viGroups: [['6', 'sáu', 'tối'], ['mệt', 'mệt mỏi'], ['làm việc', 'cả ngày']] },
-          { blankOwner: 'B', text: 'When we meet at home, one warm ___ makes all the stress go away!', answer: 'hug', viStandard: 'Khi gặp nhau ở nhà, một cái ôm ấm áp làm tan biến hết mọi căng thẳng!', viGroups: [['gặp', 'ở nhà'], ['ôm', 'cái ôm'], ['ấm áp'], ['căng thẳng', 'stress', 'mệt']] }
+          { blankOwner: 'A', text: 'Although I wanted to sleep ten minutes longer, my loud ___ forced me out of bed at seven.', answer: 'alarm', viStandard: 'Mặc dù tôi muốn ngủ thêm mười phút nữa, chuông báo thức ồn ào đã buộc tôi rời giường lúc bảy giờ.', viGroups: [['dù', 'ngủ thêm'], ['báo thức', 'chuông'], ['giường', 'dậy'], ['7', 'bảy']] },
+          { blankOwner: 'B', text: 'Before checking any emails, I always brew a strong cup of ___ to clear my head.', answer: 'coffee', viStandard: 'Trước khi kiểm tra bất kỳ email nào, tôi luôn pha một tách cà phê đậm để tỉnh táo đầu óc.', viGroups: [['trước khi', 'email'], ['pha', 'làm'], ['cà phê'], ['tỉnh táo', 'đầu óc']] },
+          { blankOwner: 'A', text: 'I double-check that my ___ and charger are safely inside my backpack before heading out.', answer: 'laptop', viStandard: 'Tôi kiểm tra kỹ xem laptop và bộ sạc đã nằm gọn trong ba lô chưa trước khi ra khỏi nhà.', viGroups: [['kiểm tra'], ['laptop', 'máy tính'], ['sạc'], ['ba lô', 'cặp']] },
+          { blankOwner: 'B', text: 'As soon as I settle at my desk, I flip open my ___ and list my top three priorities.', answer: 'notebook', viStandard: 'Ngay khi ngồi vào bàn làm việc, tôi mở sổ tay ra và liệt kê ba việc ưu tiên hàng đầu.', viGroups: [['bàn'], ['mở'], ['sổ', 'sổ tay'], ['ba', '3', 'ưu tiên', 'việc']] },
+          { blankOwner: 'A', text: 'At ten o’clock, I join a weekly ___ with my teammates to review our project progress.', answer: 'meeting', viStandard: 'Lúc mười giờ, tôi tham gia cuộc họp hằng tuần với đồng đội để xem lại tiến độ dự án.', viGroups: [['10', 'mười'], ['tham gia'], ['cuộc họp', 'họp'], ['đồng đội', 'nhóm'], ['tiến độ', 'dự án']] },
+          { blankOwner: 'B', text: 'I stay focused all afternoon so I can submit the final report well ahead of the ___.', answer: 'deadline', viStandard: 'Tôi tập trung suốt buổi chiều để có thể nộp bản báo cáo cuối cùng trước hạn chót.', viGroups: [['tập trung', 'chiều'], ['nộp', 'báo cáo'], ['trước'], ['hạn chót', 'deadline']] },
+          { blankOwner: 'A', text: 'Whenever my eyes feel strained, I step away from the screen for a ten-minute ___.', answer: 'break', viStandard: 'Mỗi khi mắt thấy mỏi, tôi rời khỏi màn hình để nghỉ giải lao mười phút.', viGroups: [['mắt', 'mỏi'], ['màn hình'], ['nghỉ', 'giải lao'], ['10', 'mười', 'phút']] },
+          { blankOwner: 'B', text: 'Right in the middle of a hectic afternoon, your thoughtful ___ instantly cheered me up.', answer: 'message', viStandard: 'Ngay giữa buổi chiều bận rộn, tin nhắn chu đáo của bạn lập tức làm tôi vui lên hẳn.', viGroups: [['chiều', 'bận'], ['tin nhắn'], ['chu đáo', 'ngọt ngào'], ['vui']] },
+          { blankOwner: 'A', text: 'By the time I finally finish commuting home at seven, I feel completely ___ from the long day.', answer: 'tired', viStandard: 'Đến lúc đi làm về tới nhà vào bảy giờ tối, tôi cảm thấy hoàn toàn kiệt sức mệt mỏi sau ngày dài.', viGroups: [['về nhà', '7', 'bảy'], ['mệt', 'mệt mỏi', 'kiệt sức'], ['ngày dài']] },
+          { blankOwner: 'B', text: 'Yet the moment you greet me at the door with a warm ___, all my work stress melts away!', answer: 'hug', viStandard: 'Thế nhưng khoảnh khắc bạn đón tôi ngoài cửa bằng một cái ôm ấm áp, mọi áp lực công việc đều tan biến!', viGroups: [['cửa', 'đón'], ['ôm', 'cái ôm'], ['ấm áp'], ['áp lực', 'căng thẳng', 'stress']] }
         ]
       }
     ];
@@ -278,7 +278,7 @@
     // =========================================================================
     // 2. DATE, TIKTOK STREAK MILESTONES & VIETNAMESE TRANSLATION GRADER
     // =========================================================================
-    const STORAGE_KEY = 'duodaily_couple_app_v8';
+    const STORAGE_KEY = 'duodaily_couple_app_v9';
     const ADMIN_GEMINI_KEY_STORAGE = 'duodaily_admin_gemini_cfg_v1';
     const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const VALID_ACCENTS = [
@@ -510,7 +510,7 @@
         g1Failed: false,
         g1LastFeedback: null,
 
-        // Game 2: Full 10-sentence (or wordCount) A1-A2 story, NO hints, fill word -> translate >=60%
+        // Game 2: Full 10-sentence A2-B1 story, NO hints, fill word -> translate >=60%
         g2Index: 0,
         g2Phase: 'fill', // 'fill' | 'translate'
         g2Answers: {}, // { idx: { word, by, transPct, userTrans, viStandard } }
@@ -683,7 +683,7 @@
         found = pts.find(p => String(p.answer || '').toLowerCase() === targetLower);
         if (found) return found;
       }
-      // Fallback A1-A2 sentence if a word has no explicit story part
+      // Fallback A2-B1 sentence if a word has no explicit story part
       const viClean = String(wordObj.vi || wordObj.word).trim();
       return {
         blankOwner: 'A',
@@ -1089,7 +1089,7 @@
               state.localG2WordInput = '';
               state.localG2TransInput = '';
               state.localG2TransError = '';
-              showToast('Sang Bài 2: Mẩu chuyện A1–A2 & Dịch câu 📖', 'success');
+              showToast('Sang Bài 2: Mẩu chuyện A2–B1 & Dịch câu 📖', 'success');
             }
             if (newStage === 'game3') {
               state.localG3Input = '';
@@ -2013,7 +2013,7 @@
       if (ch.g2Failed) {
         return `
           <div>
-            ${renderChallengeScoreBar(2, `Mẩu chuyện A1–A2`, 0)}
+            ${renderChallengeScoreBar(2, `Mẩu chuyện A2–B1`, 0)}
             <div class="bg-white/95 rounded-3xl p-6 shadow-md border border-white text-center space-y-4">
               <div class="text-5xl">💔</div>
               <h3 class="text-xl font-extrabold text-slate-900">Hết 3 trái tim ở Bài 2 rồi!</h3>
@@ -2340,7 +2340,7 @@
       const title = normalizeTitleCaseVi(raw?.title || 'Chủ đề tự tạo');
       const subtitle = String(raw?.subtitle || 'Custom Everyday Topic').trim();
       const emoji = String(raw?.emoji || '✨').trim().slice(0, 4) || '✨';
-      const storyTitle = String(raw?.storyTitle || `${subtitle} Story (A1–A2)`).trim();
+      const storyTitle = String(raw?.storyTitle || `${subtitle} Story (A2–B1)`).trim();
 
       const rawWords = Array.isArray(raw?.words) ? raw.words : [];
       if (rawWords.length < 3) {
@@ -2423,9 +2423,9 @@
       state.adminGenerateError = '';
       render();
 
-      const systemPrompt = `Bạn là chuyên gia biên soạn ứng dụng học tiếng Anh giao tiếp hằng ngày cho cặp đôi Việt Nam (trình độ A1–A2).
+      const systemPrompt = `Bạn là chuyên gia biên soạn ứng dụng học tiếng Anh giao tiếp đời sống cho cặp đôi Việt Nam ở trình độ trung cấp cơ bản A2–B1 (CEFR A2–B1).
 Người dùng mô tả chủ đề mong muốn bằng văn tự do: "${promptText}".
-Hãy chuyển hóa thành 1 chủ đề chuẩn đẹp, chọn font/viết hoa chuẩn, trang trí emoji và màu gradient phù hợp, tạo chính xác ${wordCount} từ vựng tiếng Anh thông dụng nhất cho chủ đề này, kèm 1 mẩu chuyện tiếng Anh trình độ A1–A2 gồm đúng ${wordCount} câu nối tiếp nhau (mỗi câu tương ứng 1 từ trong danh sách, chứa đúng 1 chỗ trống "___").
+Hãy chuyển hóa thành 1 chủ đề chuẩn đẹp, chọn font/viết hoa chuẩn, trang trí emoji và màu gradient phù hợp, tạo chính xác ${wordCount} từ vựng tiếng Anh thực tế, tự nhiên ở trình độ A2–B1 (tránh các từ quá sơ cấp A1), kèm 1 mẩu chuyện tiếng Anh trình độ A2–B1 gồm đúng ${wordCount} câu nối tiếp nhau có ngữ cảnh mạch lạc, dùng từ nối tự nhiên (because, although, while, before, instead of, make sure...) và mỗi câu chứa đúng 1 chỗ trống "___" tương ứng 1 từ trong danh sách.
 
 CHỈ TRẢ VỀ JSON THUẦN (không markdown, không giải thích) đúng cấu trúc sau:
 {
@@ -2433,15 +2433,15 @@ CHỈ TRẢ VỀ JSON THUẦN (không markdown, không giải thích) đúng c�
   "subtitle": "Short English Subtitle (2-4 words)",
   "emoji": "1 emoji đại diện đẹp nhất",
   "accent": "Chọn đúng 1 trong: ${VALID_ACCENTS.join(' | ')}",
-  "storyTitle": "Short English Story Title (A1–A2)",
+  "storyTitle": "Short English Story Title (A2–B1)",
   "words": [
     {
-      "word": "single lowercase english word (không dấu cách nếu có thể)",
+      "word": "single lowercase A2-B1 english word (không dấu cách nếu có thể)",
       "phonetic": "/IPA/",
       "pos": "n hoặc v hoặc adj hoặc adv",
-      "enDef": "Simple A1-A2 English definition (8-14 words, KHÔNG chứa chính từ word đó)",
-      "vi": "Nghĩa tiếng Việt ngắn gọn tự nhiên",
-      "example": "Simple everyday A1-A2 example sentence using the word.",
+      "enDef": "Clear natural A2-B1 English definition (10-16 words, KHÔNG chứa chính từ word đó)",
+      "vi": "Nghĩa tiếng Việt ngắn gọn, tự nhiên",
+      "example": "Natural everyday A2-B1 example sentence using the word.",
       "icon": "1 emoji minh họa rõ ràng cho từ này",
       "bg": "Chọn đúng 1 trong: ${VALID_WORD_BGS.join(' | ')}",
       "sceneLabel": "Mô tả hình ảnh bằng tiếng Việt ngắn (4-8 từ, KHÔNG lộ từ tiếng Anh)"
@@ -2450,7 +2450,7 @@ CHỈ TRẢ VỀ JSON THUẦN (không markdown, không giải thích) đúng c�
   "storyParts": [
     {
       "blankOwner": "A hoặc B xen kẽ",
-      "text": "Câu tiếng Anh A1-A2 ngắn gọn có đúng 1 dấu ___ thay cho từ answer",
+      "text": "Câu tiếng Anh trình độ A2-B1 tự nhiên, mạch lạc có đúng 1 dấu ___ thay cho từ answer",
       "answer": "trùng khớp chính xác 100% với 1 từ trong mảng words",
       "viStandard": "Câu dịch tiếng Việt tự nhiên, chuẩn nghĩa cho cả câu đã điền đủ từ",
       "viGroups": [["từ khóa 1", "từ đồng nghĩa"], ["từ khóa 2", "từ đồng nghĩa"], ["từ khóa 3"], ["từ khóa 4"]]
@@ -2659,7 +2659,7 @@ CHỈ TRẢ VỀ JSON THUẦN (không markdown, không giải thích) đúng c�
                 <div class="text-xs font-extrabold text-indigo-700">✨ Thêm chủ đề mới bằng văn tự do (AI tự căn font, chọn icon & tạo đủ bài)</div>
                 <textarea id="adm-new-topic-prompt" rows="3" placeholder="Ví dụ: Đi uống trà sữa cuối tuần, hỏi đường, gọi đồ uống ít đường nhiều đá và tâm sự chuyện đi làm..." class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-white text-sm focus:outline-none focus:border-indigo-500">${escapeHtml(state.adminTopicPrompt)}</textarea>
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                  <span class="text-xs font-semibold text-slate-500">📌 Tự động tạo chuẩn 10 từ vựng + mẩu chuyện 10 câu A1–A2</span>
+                  <span class="text-xs font-semibold text-slate-500">📌 Tự động tạo chuẩn 10 từ vựng + mẩu chuyện 10 câu trình độ A2–B1</span>
                   <button type="button" id="btn-adm-generate-topic" ${state.adminGeneratingTopic ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-rose-500 hover:opacity-95 text-white text-xs font-extrabold shadow-md transition ${state.adminGeneratingTopic ? 'opacity-60 cursor-wait' : ''}">
                     ${state.adminGeneratingTopic ? '⏳ Đang tạo & trang trí chủ đề...' : '✨ Tạo & Lưu vào Kho'}
                   </button>
